@@ -1390,7 +1390,7 @@
  }
  .stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
  .stat-value { font-size: 20px; letter-spacing: -0.03em; }
- .stat-sub { font-size: 11px; }
+ .stat-sub { font-size: 11px; white-space: normal; overflow: visible; }
  .stat-card.dark {
  background: var(--text-main); border: none;
  }
@@ -1449,9 +1449,31 @@
  .btn-sec { border-radius: 12px; }
  .url-input { border-radius: 12px; min-height: 46px; font-size: 15px; }
 
+ /* 대시보드 한 줄 요약 (아이폰) */
+ .dash-summary {
+ display: none; width: 100%; align-items: center; justify-content: space-between; gap: 8px;
+ background: var(--bg-card); border-radius: 18px; padding: 14px 16px; text-align: left;
+ font-size: 14px; color: var(--text-sub);
+ }
+ .dash-summary b { color: var(--text-main); font-weight: 800; }
+ .dash-summary b.text-profit { color: var(--emerald) !important; }
+ .dash-summary-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+ .dash-summary-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+ .dash-summary-arrow { font-size: 14px; color: var(--text-muted); transition: transform 0.2s; }
+ body.dash-open .dash-summary-arrow { transform: rotate(180deg); }
+ .cmp-up { color: var(--emerald); font-weight: 700; }
+ .cmp-down { color: var(--danger); font-weight: 700; }
+ .cmp-flat { color: var(--text-muted); }
+ .buyer-summary { font-size: 12px; color: var(--text-sub); font-weight: 600; padding: 2px 2px 4px; }
+ .sub-pill-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); border: none; }
+ .sub-pill-btn { min-width: 0; white-space: normal; word-break: keep-all; }
+
  /* 아이폰: 아래쪽 탭바 (앱처럼) */
  @media (max-width: 719px) {
  .swipe-hint { display: none; }
+ .dash-summary { display: flex; }
+ body:not(.dash-open) .dashboard-grid { display: none; }
+ .sub-pill-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
  .tab-nav {
  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
  border-radius: 0; padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
@@ -1509,6 +1531,14 @@
 
  <main class="container">
 
+ <button type="button" id="dashSummary" class="dash-summary" onclick="toggleDashboard()" aria-expanded="false">
+ <span class="dash-summary-main">
+ <span class="dash-summary-label" id="sumLabel">이번 달</span>
+ <span><b id="sumSales">0원</b> · 순이익 <b id="sumProfit">0원</b> · <b id="sumMargin">0%</b></span>
+ </span>
+ <span class="dash-summary-arrow">▾</span>
+ </button>
+
  <section class="dashboard-grid" aria-label="월별 핵심 정산">
  <div class="stat-card">
  <div class="stat-label" id="lblMonthTitle">이번 달 매출액</div>
@@ -1525,7 +1555,7 @@
  <div class="stat-card">
  <div class="stat-label">월 실질 순이익</div>
  <div class="stat-value text-profit" id="dashProfit">0원</div>
- <div class="stat-sub">매출 - 원가 - 택배·수수료</div>
+ <div class="stat-sub" id="dashProfitSub">매출 - 원가 - 택배·수수료</div>
  </div>
 
  <div class="stat-card">
@@ -1819,6 +1849,7 @@
  <button type="button" id="statTab-monthly" class="sub-pill-btn active" onclick="switchStatSubTab('monthly')">📅 월별 요약</button>
  <button type="button" id="statTab-item" class="sub-pill-btn" onclick="switchStatSubTab('item')">📦 품목별 순위</button>
  <button type="button" id="statTab-channel" class="sub-pill-btn" onclick="switchStatSubTab('channel')">🚚 거래형태·판매처</button>
+ <button type="button" id="statTab-buyer" class="sub-pill-btn" onclick="switchStatSubTab('buyer')">👤 구매자</button>
  </div>
 
  <div id="statSubContent" class="item-list"></div>
@@ -2741,6 +2772,25 @@
  onMonthChange(nextYM);
  }
 
+ const OLD_STOCK_DAYS = 30;
+ function getLotAgeDays(l) {
+ const t = Date.parse((l.date || '') + 'T00:00:00');
+ if (isNaN(t)) return 0;
+ return Math.floor((Date.now() - t) / 86400000);
+ }
+
+ const DASH_OPEN_KEY = 'smart_sales_ledger_dash_open';
+ function applyDashboardOpen(open) {
+ document.body.classList.toggle('dash-open', open);
+ const btn = document.getElementById('dashSummary');
+ if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+ }
+ function toggleDashboard() {
+ const open = !document.body.classList.contains('dash-open');
+ applyDashboardOpen(open);
+ safeStorageSet(DASH_OPEN_KEY, open ? '1' : '0');
+ }
+
  function renderDashboard() {
  try {
  const ym = state.selectedMonth || getTodayYM();
@@ -2764,8 +2814,37 @@
  const totalProfit = totalSales - totalOutlay;
  const marginRate = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
 
+ // 지난달 대비
+ const pd = new Date(Number(y), Number(m) - 2, 1);
+ const prevYM = `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, '0')}`;
+ let prevSales = 0, prevProfit = 0, prevCount = 0;
+ state.sales.forEach(s => {
+ if (!(s.date || '').startsWith(prevYM)) return;
+ const mObj = calcSaleMetrics(s);
+ prevSales += mObj.rev;
+ prevProfit += mObj.profit;
+ prevCount += 1;
+ });
+ const diffTag = (diff, text) => `<span class="${diff > 0 ? 'cmp-up' : (diff < 0 ? 'cmp-down' : 'cmp-flat')}">${text}</span>`;
+ let salesCmp = '지난달 기록 없음';
+ let profitCmp = '지난달 기록 없음';
+ if (prevCount > 0) {
+ const salesPct = prevSales > 0 ? ((totalSales - prevSales) / prevSales) * 100 : 0;
+ salesCmp = diffTag(totalSales - prevSales, `지난달 대비 ${salesPct > 0 ? '▲' : (salesPct < 0 ? '▼' : '')}${Math.abs(salesPct).toFixed(0)}%`);
+ const pDiff = totalProfit - prevProfit;
+ profitCmp = diffTag(pDiff, `지난달보다 ${pDiff > 0 ? '+' : (pDiff < 0 ? '-' : '')}${formatKRW(Math.abs(pDiff))}`);
+ }
+
  document.getElementById('dashSales').textContent = formatKRW(totalSales);
- document.getElementById('dashSalesCount').textContent = `판매 ${monthSales.length}건`;
+ document.getElementById('dashSalesCount').innerHTML = `판매 ${monthSales.length}건 · ${salesCmp}`;
+ const profitSubEl = document.getElementById('dashProfitSub');
+ if (profitSubEl) profitSubEl.innerHTML = profitCmp;
+ document.getElementById('sumLabel').textContent = `${Number(m)}월`;
+ document.getElementById('sumSales').textContent = formatKRW(totalSales);
+ const sumProfitEl = document.getElementById('sumProfit');
+ sumProfitEl.textContent = (totalProfit > 0 ? '+' : '') + formatKRW(totalProfit);
+ sumProfitEl.className = totalProfit < 0 ? 'text-loss' : 'text-profit';
+ document.getElementById('sumMargin').textContent = `${marginRate.toFixed(1)}%`;
  document.getElementById('dashCost').textContent = formatKRW(totalOutlay);
  document.getElementById('dashCostSub').textContent = `원가 ${formatNum(totalItemCost)} + 부대 ${formatNum(totalExtraFee)}`;
 
@@ -2780,18 +2859,20 @@
  let totalStockVal = 0;
  let totalRemainQty = 0;
  let activeSpecies = 0;
+ let oldSpecies = 0;
 
  state.lots.forEach(l => {
  const rem = Number(l.remainQty) || 0;
  if (rem > 0) {
  activeSpecies += 1;
+ if (getLotAgeDays(l) >= OLD_STOCK_DAYS) oldSpecies += 1;
  totalRemainQty += rem;
  totalStockVal += rem * (Number(l.unitCost) || 0);
  }
  });
 
  document.getElementById('dashStockValue').textContent = formatKRW(totalStockVal);
- document.getElementById('dashStockCount').textContent = `총 남은 개수: ${formatNum(totalRemainQty)}개 (${activeSpecies}종)`;
+ document.getElementById('dashStockCount').textContent = `총 남은 개수: ${formatNum(totalRemainQty)}개 (${activeSpecies}종)` + (oldSpecies ? ` · ${OLD_STOCK_DAYS}일+ ${oldSpecies}종` : '');
  document.getElementById('tabStockBadge').textContent = formatNum(totalRemainQty);
  } catch (e) {}
  }
@@ -2960,12 +3041,15 @@
  const cost = Number(l.unitCost) || 0;
  const remainVal = rem * cost;
  const isSoldOut = rem <= 0;
+ const ageDays = getLotAgeDays(l);
+ const isOld = !isSoldOut && ageDays >= OLD_STOCK_DAYS;
 
  return `
  <div class="item-card ${isSoldOut ? 'sold-out' : ''}">
  <div class="item-card-top">
  <div class="badge-group">
  <span class="badge ${isSoldOut ? 'badge-gray' : 'badge-green'}">${isSoldOut ? '품절' : '보유중'}</span>
+ ${isOld ? `<span class="badge badge-amber">${ageDays}일째</span>` : ''}
  <span class="date-text">${esc(l.date)}</span>
  </div>
  <div class="card-actions">
@@ -3333,6 +3417,65 @@
  }
  }
 
+ // 구매자별 통계: 직거래는 구매자, 택배는 수령인 이름으로 묶음
+ function getBuyerKey(s) {
+ return String(s.buyerName || s.shipName || '').trim();
+ }
+
+ function renderBuyerStats() {
+ const map = new Map();
+ let unnamed = 0;
+ state.sales.forEach(s => {
+ const key = getBuyerKey(s);
+ if (!key) { unnamed += 1; return; }
+ if (!map.has(key)) map.set(key, { name: key, count: 0, rev: 0, profit: 0, last: '', items: new Set() });
+ const row = map.get(key);
+ const mObj = calcSaleMetrics(s);
+ row.count += 1;
+ row.rev += mObj.rev;
+ row.profit += mObj.profit;
+ if ((s.date || '') > row.last) row.last = s.date || '';
+ if (s.itemName) row.items.add(s.itemName);
+ });
+ const rows = Array.from(map.values()).sort((a, b) => b.count - a.count || b.rev - a.rev);
+ if (rows.length === 0) {
+ return `<div class="empty-state">구매자 이름이 입력된 판매가 아직 없어요.<br>판매 등록 때 구매자(택배는 수령인)를 적으면 여기에 모여요.</div>`;
+ }
+ const regulars = rows.filter(r => r.count >= 2).length;
+ const head = `<div class="buyer-summary">구매자 ${rows.length}명 · 단골(2회 이상) ${regulars}명${unnamed ? ` · 이름 없는 판매 ${unnamed}건` : ''}</div>`;
+ return head + rows.map((r, idx) => {
+ const pColor = r.profit > 0 ? 'text-profit' : (r.profit < 0 ? 'text-loss' : '');
+ const items = Array.from(r.items).slice(0, 3).join(', ') + (r.items.size > 3 ? ` 외 ${r.items.size - 3}` : '');
+ return `
+ <div class="item-card" onclick="filterSalesByKeyword('${esc(r.name)}')" style="cursor:pointer;">
+ <div class="item-card-top">
+ <div class="badge-group">
+ <span class="badge ${idx === 0 ? 'badge-amber' : 'badge-gray'}">${idx + 1}위</span>
+ <strong style="font-size:14px;">${esc(r.name)}</strong>
+ ${r.count >= 2 ? '<span class="badge badge-green">단골</span>' : ''}
+ </div>
+ <span class="date-text">마지막 ${esc(r.last)}</span>
+ </div>
+ ${items ? `<div class="item-memo">${esc(items)}</div>` : ''}
+ <div class="metrics-box">
+ <div class="metric-col">
+ <span class="metric-lbl">구매 횟수</span>
+ <span class="metric-val">${r.count}회</span>
+ </div>
+ <div class="metric-col center">
+ <span class="metric-lbl">총 구매액</span>
+ <span class="metric-val">${formatKRW(r.rev)}</span>
+ </div>
+ <div class="metric-col right">
+ <span class="metric-lbl">남긴 순이익</span>
+ <span class="metric-val ${pColor}">${r.profit > 0 ? '+' : ''}${formatKRW(r.profit)}</span>
+ </div>
+ </div>
+ </div>
+ `;
+ }).join('');
+ }
+
  function getMonthlyData() {
  const map = new Map();
  state.sales.forEach(s => {
@@ -3353,7 +3496,7 @@
 
  function switchStatSubTab(subKey) {
  currentStatSubTab = subKey;
- ['monthly', 'item', 'channel'].forEach(k => {
+ ['monthly', 'item', 'channel', 'buyer'].forEach(k => {
  const btn = document.getElementById(`statTab-${k}`);
  if (btn) btn.className = 'sub-pill-btn' + (k === subKey ? ' active' : '');
  });
@@ -3366,6 +3509,11 @@
 
  if (state.sales.length === 0) {
  container.innerHTML = `<div class="empty-state">등록된 판매 내역이 없어 통계를 표시할 수 없습니다.</div>`;
+ return;
+ }
+
+ if (currentStatSubTab === 'buyer') {
+ container.innerHTML = renderBuyerStats();
  return;
  }
 
@@ -3967,6 +4115,7 @@
  bindIosSafeAction('btnSubmitSale', submitSale);
  bindTabButtons();
  initSwipeNavigation();
+ applyDashboardOpen(safeStorageGet(DASH_OPEN_KEY) === '1');
  loadData();
  setSaleMode('stock');
  renderAll();
