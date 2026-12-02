@@ -1,0 +1,3928 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="default">
+ <meta name="apple-mobile-web-app-title" content="매출장부">
+ <meta name="theme-color" content="#ffffff">
+ <meta name="robots" content="noindex">
+ <link rel="apple-touch-icon" href="icon-180.png">
+ <link rel="icon" type="image/png" href="icon-192.png">
+ <link rel="manifest" href="manifest.webmanifest">
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+ <title>스마트 매출장부</title>
+ <style>
+ :root {
+ --bg-body: #f1f5f9;
+ --bg-card: #ffffff;
+ --bg-subtle: #f8fafc;
+ --border-color: #e2e8f0;
+ --border-strong: #cbd5e1;
+ --text-main: #0f172a;
+ --text-sub: #475569;
+ --text-muted: #94a3b8;
+ --primary: #2563eb;
+ --primary-dark: #1d4ed8;
+ --primary-bg: #eff6ff;
+ --emerald: #059669;
+ --emerald-dark: #047857;
+ --emerald-bg: #ecfdf5;
+ --amber: #d97706;
+ --amber-bg: #fffbeb;
+ --danger: #dc2626;
+ --danger-bg: #fef2f2;
+ --indigo: #4f46e5;
+ --radius-lg: 16px;
+ --radius-md: 12px;
+ --radius-sm: 8px;
+ --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+ --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+ }
+
+ * {
+ box-sizing: border-box;
+ margin: 0;
+ padding: 0;
+ -webkit-tap-highlight-color: transparent;
+ }
+
+ body {
+ font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+ background-color: var(--bg-body);
+ color: var(--text-main);
+ line-height: 1.45;
+ word-break: keep-all;
+ overflow-x: hidden;
+ padding-bottom: 56px;
+ }
+
+ button, input, select, textarea {
+ font-family: inherit;
+ }
+
+ button {
+ cursor: pointer;
+ border: none;
+ background: none;
+ -webkit-appearance: none;
+ }
+
+ .app-header {
+ position: sticky;
+ top: 0;
+ z-index: 40;
+ background-color: var(--bg-card);
+ border-bottom: 1px solid var(--border-color);
+ box-shadow: var(--shadow-sm);
+ }
+
+ .header-inner {
+ max-width: 840px;
+ margin: 0 auto;
+ padding: 12px 14px;
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ }
+
+ .header-top {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ flex-wrap: wrap;
+ }
+
+ .brand {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ min-width: 0;
+ }
+
+ .brand-icon {
+ width: 36px;
+ height: 36px;
+ border-radius: 10px;
+ background: linear-gradient(135deg, #2563eb, #1d4ed8);
+ color: #ffffff;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 18px;
+ font-weight: 800;
+ flex-shrink: 0;
+ }
+
+ .brand-title {
+ font-size: 17px;
+ font-weight: 800;
+ color: var(--text-main);
+ white-space: nowrap;
+ }
+
+ .header-actions {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ }
+
+ .sync-pill {
+ min-height: 36px;
+ padding: 6px 10px;
+ border-radius: 10px;
+ font-size: 11px;
+ font-weight: 800;
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
+ white-space: nowrap;
+ border: 1px solid var(--border-strong);
+ background-color: var(--bg-subtle);
+ color: var(--text-sub);
+ }
+
+ .sync-pill.connected {
+ background-color: var(--emerald-bg);
+ border-color: #a7f3d0;
+ color: var(--emerald-dark);
+ }
+
+ .sync-pill.syncing {
+ background-color: var(--primary-bg);
+ border-color: #93c5fd;
+ color: var(--primary-dark);
+ }
+
+ .sync-pill.error {
+ background-color: var(--danger-bg);
+ border-color: #fecaca;
+ color: var(--danger);
+ }
+
+ .btn-backup {
+ min-height: 36px;
+ background-color: var(--bg-subtle);
+ border: 1px solid var(--border-strong);
+ color: var(--text-main);
+ padding: 7px 11px;
+ border-radius: 10px;
+ font-size: 12px;
+ font-weight: 700;
+ white-space: nowrap;
+ display: flex;
+ align-items: center;
+ gap: 4px;
+ }
+
+ .btn-backup:active {
+ background-color: #e2e8f0;
+ }
+
+ .month-bar {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ background-color: var(--bg-body);
+ border: 1px solid var(--border-color);
+ border-radius: 12px;
+ padding: 4px;
+ }
+
+ .month-btn {
+ width: 40px;
+ height: 38px;
+ border-radius: 9px;
+ background-color: var(--bg-card);
+ color: var(--text-main);
+ font-size: 16px;
+ font-weight: 800;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+ }
+
+ .month-btn:active {
+ background-color: #e2e8f0;
+ }
+
+ .month-center {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ }
+
+ .month-input {
+ border: none;
+ background: transparent;
+ font-size: 15px;
+ font-weight: 800;
+ color: var(--text-main);
+ text-align: center;
+ outline: none;
+ cursor: pointer;
+ }
+
+ .container {
+ max-width: 840px;
+ margin: 0 auto;
+ padding: 14px;
+ display: flex;
+ flex-direction: column;
+ gap: 14px;
+ }
+
+ .dashboard-grid {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 10px;
+ }
+
+ @media (min-width: 720px) {
+ .dashboard-grid {
+ grid-template-columns: repeat(5, 1fr);
+ }
+ }
+
+ .stat-card {
+ background-color: var(--bg-card);
+ border: 1px solid var(--border-color);
+ border-radius: var(--radius-lg);
+ padding: 13px 14px;
+ box-shadow: var(--shadow-sm);
+ display: flex;
+ flex-direction: column;
+ justify-content: space-between;
+ min-width: 0;
+ }
+
+ .stat-card.dark {
+ grid-column: span 2;
+ background: linear-gradient(135deg, #0f172a, #1e293b);
+ border-color: #0f172a;
+ color: #ffffff;
+ }
+
+ @media (min-width: 720px) {
+ .stat-card.dark {
+ grid-column: span 1;
+ }
+ }
+
+ .stat-label {
+ font-size: 12px;
+ font-weight: 700;
+ color: var(--text-sub);
+ white-space: nowrap;
+ margin-bottom: 5px;
+ }
+
+ .stat-card.dark .stat-label {
+ color: #cbd5e1;
+ }
+
+ .stat-value {
+ font-size: 18px;
+ font-weight: 800;
+ color: var(--text-main);
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ }
+
+ .stat-card.dark .stat-value {
+ color: #ffffff;
+ }
+
+ .stat-sub {
+ font-size: 11px;
+ color: var(--text-muted);
+ margin-top: 4px;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ }
+
+ .stat-card.dark .stat-sub {
+ color: #fcd34d;
+ font-weight: 700;
+ font-size: 12px;
+ }
+
+ .text-profit { color: var(--emerald) !important; }
+ .text-loss { color: var(--danger) !important; }
+ .text-indigo { color: var(--indigo) !important; }
+ .text-primary { color: var(--primary) !important; }
+
+ .tab-nav {
+ position: relative;
+ z-index: 25;
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 6px;
+ background-color: var(--bg-card);
+ padding: 6px;
+ border-radius: var(--radius-lg);
+ border: 1px solid var(--border-color);
+ box-shadow: var(--shadow-sm);
+ }
+
+ .tab-btn {
+ position: relative;
+ z-index: 26;
+ min-height: 50px;
+ padding: 12px 6px;
+ border-radius: var(--radius-md);
+ font-size: 13px;
+ font-weight: 800;
+ color: var(--text-sub);
+ background-color: var(--bg-subtle);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 4px;
+ white-space: nowrap;
+ transition: background-color 0.15s, color 0.15s, transform 0.1s;
+ }
+
+ .tab-btn:active {
+ transform: scale(0.98);
+ }
+
+ .tab-btn.active-inv {
+ background-color: var(--emerald);
+ color: #ffffff;
+ box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+ }
+
+ .tab-btn.active-sell {
+ background-color: var(--primary);
+ color: #ffffff;
+ box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+ }
+
+ .tab-btn.active-settle {
+ background-color: #1e293b;
+ color: #ffffff;
+ box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+ }
+
+ .swipe-viewport {
+ position: relative;
+ width: 100%;
+ overflow-x: clip;
+ }
+
+ .swipe-track {
+ display: flex;
+ width: 300%;
+ transform: translate3d(0%, 0, 0);
+ transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+ will-change: transform;
+ align-items: flex-start;
+ }
+
+ .swipe-track.dragging {
+ transition: none !important;
+ }
+
+ .tab-panel {
+ width: 33.333333%;
+ flex-shrink: 0;
+ display: flex;
+ flex-direction: column;
+ gap: 14px;
+ padding: 0 1px;
+ }
+
+ .tab-panel.inactive {
+ height: 1px;
+ overflow: hidden;
+ visibility: hidden;
+ pointer-events: none;
+ }
+
+ .swipe-hint {
+ text-align: center;
+ font-size: 11px;
+ color: var(--text-muted);
+ margin-top: -6px;
+ }
+
+ .card {
+ background-color: var(--bg-card);
+ border: 1px solid var(--border-color);
+ border-radius: var(--radius-lg);
+ padding: 16px;
+ box-shadow: var(--shadow-sm);
+ }
+
+ .card-header {
+ margin-bottom: 14px;
+ padding-bottom: 10px;
+ border-bottom: 1px solid var(--border-color);
+ }
+
+ .card-title {
+ font-size: 16px;
+ font-weight: 800;
+ color: var(--text-main);
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+
+ .title-bar {
+ width: 4px;
+ height: 18px;
+ border-radius: 4px;
+ background-color: var(--emerald);
+ flex-shrink: 0;
+ }
+
+ .title-bar.blue {
+ background-color: var(--primary);
+ }
+
+ .card-desc {
+ font-size: 12px;
+ color: var(--text-sub);
+ margin-top: 4px;
+ }
+
+ .form-grid {
+ display: grid;
+ grid-template-columns: 1fr;
+ gap: 12px;
+ }
+
+ @media (min-width: 640px) {
+ .form-grid.two-col {
+ grid-template-columns: repeat(2, 1fr);
+ }
+ .form-grid.three-col {
+ grid-template-columns: repeat(3, 1fr);
+ }
+ }
+
+ .form-group {
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ }
+
+ .form-label {
+ font-size: 12px;
+ font-weight: 700;
+ color: var(--text-main);
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ white-space: nowrap;
+ }
+
+ .req {
+ color: var(--danger);
+ margin-left: 2px;
+ }
+
+ .form-control {
+ width: 100%;
+ min-height: 46px;
+ padding: 11px 12px;
+ font-size: 16px;
+ font-weight: 600;
+ color: var(--text-main);
+ background-color: #ffffff;
+ border: 1px solid var(--border-strong);
+ border-radius: var(--radius-md);
+ outline: none;
+ transition: border-color 0.15s, box-shadow 0.15s;
+ }
+
+ .form-control:focus {
+ border-color: var(--primary);
+ box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+ }
+
+ .calc-banner {
+ background-color: var(--emerald-bg);
+ border: 1px solid #a7f3d0;
+ border-radius: var(--radius-md);
+ padding: 12px 14px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ }
+
+ .calc-banner span:first-child {
+ font-size: 13px;
+ font-weight: 700;
+ color: var(--emerald-dark);
+ white-space: nowrap;
+ }
+
+ .calc-banner strong {
+ font-size: 16px;
+ font-weight: 800;
+ color: var(--emerald-dark);
+ white-space: nowrap;
+ }
+
+ .btn-primary-full {
+ position: relative;
+ z-index: 10;
+ width: 100%;
+ min-height: 52px;
+ padding: 14px;
+ border-radius: var(--radius-md);
+ font-size: 16px;
+ font-weight: 800;
+ color: #ffffff;
+ background-color: var(--emerald);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ margin-top: 4px;
+ box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+ }
+
+ .btn-primary-full:active {
+ background-color: var(--emerald-dark);
+ transform: scale(0.99);
+ }
+
+ .btn-primary-full.blue {
+ background-color: var(--primary);
+ box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+ }
+
+ .btn-primary-full.blue:active {
+ background-color: var(--primary-dark);
+ }
+
+ .sale-mode-selector {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 8px;
+ background-color: var(--bg-subtle);
+ padding: 6px;
+ border-radius: var(--radius-md);
+ border: 1px solid var(--border-color);
+ }
+
+ .mode-card-btn {
+ min-height: 56px;
+ padding: 11px 8px;
+ border-radius: 10px;
+ border: 2px solid transparent;
+ background-color: #ffffff;
+ text-align: center;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 3px;
+ transition: all 0.15s;
+ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+ }
+
+ .mode-card-btn .mode-title {
+ font-size: 13px;
+ font-weight: 800;
+ color: var(--text-sub);
+ white-space: nowrap;
+ }
+
+ .mode-card-btn .mode-sub {
+ font-size: 11px;
+ color: var(--text-muted);
+ white-space: nowrap;
+ }
+
+ .mode-card-btn.active-stock {
+ border-color: var(--primary);
+ background-color: var(--primary-bg);
+ }
+
+ .mode-card-btn.active-stock .mode-title { color: var(--primary-dark); }
+ .mode-card-btn.active-stock .mode-sub { color: var(--primary); }
+
+ .mode-card-btn.active-direct {
+ border-color: var(--amber);
+ background-color: var(--amber-bg);
+ }
+
+ .mode-card-btn.active-direct .mode-title { color: #b45309; }
+ .mode-card-btn.active-direct .mode-sub { color: var(--amber); }
+
+ .shipping-box {
+ border: 1px solid var(--border-strong);
+ border-radius: var(--radius-md);
+ background-color: var(--bg-subtle);
+ padding: 12px 14px;
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+ transition: border-color 0.2s, background-color 0.2s;
+ }
+
+ .shipping-box.enabled {
+ border-color: #93c5fd;
+ background-color: #f0f7ff;
+ }
+
+ .trade-type-toggle {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 6px;
+ background-color: #e2e8f0;
+ padding: 4px;
+ border-radius: 10px;
+ }
+
+ .trade-type-btn {
+ min-height: 42px;
+ padding: 9px 6px;
+ border-radius: 8px;
+ font-size: 13px;
+ font-weight: 800;
+ color: var(--text-sub);
+ background-color: transparent;
+ text-align: center;
+ white-space: nowrap;
+ transition: all 0.15s;
+ }
+
+ .trade-type-btn.active-direct-trade {
+ background-color: #ffffff;
+ color: var(--emerald-dark);
+ box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+ }
+
+ .trade-type-btn.active-parcel-trade {
+ background-color: var(--primary);
+ color: #ffffff;
+ box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+ }
+
+ .trade-sub-fields {
+ display: none;
+ flex-direction: column;
+ gap: 10px;
+ border-top: 1px dashed var(--border-strong);
+ padding-top: 12px;
+ }
+
+ .shipping-box.enabled .trade-sub-fields {
+ border-top-color: #bfdbfe;
+ }
+
+ .trade-sub-fields.open {
+ display: flex;
+ }
+
+ .filter-row {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 12px;
+ }
+
+ .search-input {
+ flex: 1;
+ min-width: 150px;
+ min-height: 40px;
+ padding: 9px 12px;
+ font-size: 14px;
+ border: 1px solid var(--border-strong);
+ border-radius: 10px;
+ outline: none;
+ background-color: #ffffff;
+ }
+
+ .checkbox-pill {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ min-height: 40px;
+ padding: 9px 12px;
+ background-color: var(--bg-subtle);
+ border: 1px solid var(--border-color);
+ border-radius: 10px;
+ font-size: 12px;
+ font-weight: 700;
+ color: var(--text-sub);
+ white-space: nowrap;
+ cursor: pointer;
+ }
+
+ .checkbox-pill.active-filter {
+ background-color: var(--amber-bg);
+ border-color: #fcd34d;
+ color: #b45309;
+ }
+
+ .item-list {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ }
+
+ .item-card {
+ border: 1px solid var(--border-color);
+ border-radius: var(--radius-md);
+ padding: 14px;
+ background-color: #ffffff;
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ }
+
+ .item-card.sold-out {
+ background-color: var(--bg-subtle);
+ opacity: 0.76;
+ }
+
+ .item-card-top {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ flex-wrap: wrap;
+ }
+
+ .badge-group {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ flex-wrap: wrap;
+ }
+
+ .badge {
+ display: inline-flex;
+ align-items: center;
+ padding: 3px 9px;
+ border-radius: 999px;
+ font-size: 11px;
+ font-weight: 800;
+ white-space: nowrap;
+ }
+
+ .badge-green { background-color: #d1fae5; color: #065f46; }
+ .badge-gray { background-color: #e2e8f0; color: #475569; }
+ .badge-blue { background-color: #dbeafe; color: #1e40af; }
+ .badge-amber { background-color: #fef3c7; color: #b45309; }
+ .badge-red { background-color: #fee2e2; color: #b91c1c; }
+
+ .date-text {
+ font-size: 12px;
+ font-weight: 600;
+ color: var(--text-sub);
+ white-space: nowrap;
+ }
+
+ .card-actions {
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ flex-wrap: wrap;
+ }
+
+ .qty-stepper {
+ display: inline-flex;
+ align-items: center;
+ background-color: var(--bg-subtle);
+ border: 1px solid var(--border-strong);
+ border-radius: 8px;
+ overflow: hidden;
+ }
+
+ .btn-step {
+ width: 28px;
+ height: 30px;
+ font-size: 14px;
+ font-weight: 800;
+ color: var(--text-main);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ }
+
+ .btn-step:active {
+ background-color: #e2e8f0;
+ }
+
+ .btn-mini-edit {
+ min-height: 30px;
+ background-color: var(--bg-subtle);
+ border: 1px solid var(--border-strong);
+ color: var(--text-main);
+ font-size: 11px;
+ font-weight: 700;
+ padding: 5px 8px;
+ border-radius: 8px;
+ white-space: nowrap;
+ }
+
+ .btn-mini-sell {
+ min-height: 30px;
+ background-color: var(--primary);
+ color: #ffffff;
+ font-size: 11px;
+ font-weight: 700;
+ padding: 5px 9px;
+ border-radius: 8px;
+ white-space: nowrap;
+ }
+
+ .btn-mini-del {
+ min-height: 30px;
+ background-color: var(--danger-bg);
+ color: var(--danger);
+ font-size: 11px;
+ font-weight: 700;
+ padding: 5px 8px;
+ border-radius: 8px;
+ white-space: nowrap;
+ }
+
+ .item-name {
+ font-size: 16px;
+ font-weight: 800;
+ color: var(--text-main);
+ line-height: 1.35;
+ }
+
+ .item-memo {
+ font-size: 12px;
+ color: var(--text-sub);
+ margin-top: 2px;
+ }
+
+ .metrics-box {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 6px;
+ background-color: var(--bg-subtle);
+ border: 1px solid var(--border-color);
+ border-radius: 10px;
+ padding: 10px;
+ }
+
+ .metric-col {
+ display: flex;
+ flex-direction: column;
+ gap: 2px;
+ min-width: 0;
+ }
+
+ .metric-col.center {
+ text-align: center;
+ border-left: 1px solid var(--border-color);
+ border-right: 1px solid var(--border-color);
+ padding: 0 4px;
+ }
+
+ .metric-col.right {
+ text-align: right;
+ }
+
+ .metric-lbl {
+ font-size: 11px;
+ font-weight: 600;
+ color: var(--text-sub);
+ white-space: nowrap;
+ }
+
+ .metric-val {
+ font-size: 13px;
+ font-weight: 800;
+ color: var(--text-main);
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ }
+
+ .metric-val.highlight-qty {
+ font-size: 14px;
+ color: var(--primary);
+ }
+
+ .cost-breakdown {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ font-size: 11px;
+ color: var(--text-sub);
+ background-color: #f8fafc;
+ border: 1px dashed var(--border-strong);
+ border-radius: 8px;
+ padding: 6px 10px;
+ }
+
+ .delivery-info-card {
+ background-color: #f0f9ff;
+ border: 1px solid #bae6fd;
+ border-radius: 10px;
+ padding: 10px 12px;
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ font-size: 12px;
+ }
+
+ .delivery-info-card.missing-track {
+ background-color: #fffbeb;
+ border-color: #fcd34d;
+ }
+
+ .delivery-row-top {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ }
+
+ .delivery-recipient {
+ font-weight: 800;
+ color: #0369a1;
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ }
+
+ .delivery-addr {
+ color: #334155;
+ line-height: 1.4;
+ }
+
+ .tracking-bar {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ background-color: #ffffff;
+ border: 1px solid #e0f2fe;
+ border-radius: 7px;
+ padding: 6px 9px;
+ }
+
+ .tracking-num {
+ font-weight: 700;
+ color: #0f172a;
+ font-size: 12px;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+ }
+
+ .btn-copy-track {
+ min-height: 28px;
+ background-color: #0284c7;
+ color: #ffffff;
+ font-size: 11px;
+ font-weight: 700;
+ padding: 4px 9px;
+ border-radius: 6px;
+ white-space: nowrap;
+ flex-shrink: 0;
+ }
+
+ .btn-copy-track.amber {
+ background-color: var(--amber);
+ }
+
+ .selected-lot-card {
+ background-color: var(--primary-bg);
+ border: 1px solid #bfdbfe;
+ border-radius: var(--radius-md);
+ padding: 12px;
+ display: none;
+ flex-direction: column;
+ gap: 6px;
+ }
+
+ .selected-lot-card.show {
+ display: flex;
+ }
+
+ .preview-box {
+ background-color: var(--bg-subtle);
+ border: 1px solid var(--border-color);
+ border-radius: var(--radius-md);
+ padding: 14px;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ }
+
+ .preview-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ font-size: 13px;
+ color: var(--text-sub);
+ }
+
+ .preview-row strong {
+ color: var(--text-main);
+ font-weight: 700;
+ }
+
+ .preview-highlight {
+ margin-top: 4px;
+ padding: 12px;
+ border-radius: 10px;
+ background-color: #ffffff;
+ border: 1px solid var(--border-strong);
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ }
+
+ .preview-highlight.profit {
+ background-color: var(--primary-bg);
+ border-color: #93c5fd;
+ }
+
+ .preview-highlight.loss {
+ background-color: var(--danger-bg);
+ border-color: #fca5a5;
+ }
+
+ .btn-link-small {
+ font-size: 11px;
+ font-weight: 700;
+ color: var(--primary);
+ text-decoration: underline;
+ padding: 2px 4px;
+ }
+
+ .chart-wrap {
+ height: 165px;
+ display: flex;
+ align-items: flex-end;
+ justify-content: space-around;
+ gap: 8px;
+ padding: 16px 6px 8px;
+ border-bottom: 1px solid var(--border-color);
+ }
+
+ .chart-col {
+ flex: 1;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ cursor: pointer;
+ }
+
+ .chart-bars {
+ height: 115px;
+ display: flex;
+ align-items: flex-end;
+ gap: 3px;
+ }
+
+ .bar-rev {
+ width: 12px;
+ background-color: #93c5fd;
+ border-radius: 4px 4px 0 0;
+ transition: height 0.25s;
+ }
+
+ .bar-prof {
+ width: 12px;
+ background-color: var(--emerald);
+ border-radius: 4px 4px 0 0;
+ transition: height 0.25s;
+ }
+
+ .bar-prof.neg {
+ background-color: var(--danger);
+ }
+
+ .chart-label {
+ margin-top: 6px;
+ font-size: 11px;
+ font-weight: 700;
+ color: var(--text-sub);
+ white-space: nowrap;
+ }
+
+ .chart-label.selected {
+ color: var(--primary);
+ font-weight: 800;
+ text-decoration: underline;
+ }
+
+ .chart-legend {
+ display: flex;
+ justify-content: center;
+ gap: 16px;
+ margin-top: 10px;
+ font-size: 12px;
+ font-weight: 600;
+ color: var(--text-sub);
+ }
+
+ .legend-dot {
+ display: inline-block;
+ width: 10px;
+ height: 10px;
+ border-radius: 2px;
+ margin-right: 4px;
+ }
+
+ .sub-pill-tabs {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 6px;
+ background-color: var(--bg-subtle);
+ padding: 4px;
+ border-radius: 10px;
+ border: 1px solid var(--border-color);
+ margin-bottom: 12px;
+ }
+
+ .sub-pill-btn {
+ min-height: 36px;
+ border-radius: 8px;
+ font-size: 12px;
+ font-weight: 800;
+ color: var(--text-sub);
+ background-color: transparent;
+ }
+
+ .sub-pill-btn.active {
+ background-color: #1e293b;
+ color: #ffffff;
+ }
+
+ .modal-backdrop {
+ position: fixed;
+ inset: 0;
+ background-color: rgba(15, 23, 42, 0.6);
+ z-index: 50;
+ display: none;
+ align-items: center;
+ justify-content: center;
+ padding: 16px;
+ }
+
+ .modal-backdrop.open {
+ display: flex;
+ }
+
+ .modal-box {
+ background-color: #ffffff;
+ border-radius: var(--radius-lg);
+ max-width: 460px;
+ width: 100%;
+ max-height: 90vh;
+ overflow-y: auto;
+ padding: 18px;
+ box-shadow: var(--shadow-md);
+ display: flex;
+ flex-direction: column;
+ gap: 14px;
+ }
+
+ .modal-head {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding-bottom: 10px;
+ border-bottom: 1px solid var(--border-color);
+ }
+
+ .modal-head h3 {
+ font-size: 16px;
+ font-weight: 800;
+ }
+
+ .btn-close {
+ font-size: 22px;
+ font-weight: 700;
+ color: var(--text-sub);
+ padding: 4px 10px;
+ }
+
+ .backup-section {
+ background-color: var(--bg-subtle);
+ border: 1px solid var(--border-color);
+ border-radius: var(--radius-md);
+ padding: 12px;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ }
+
+ .backup-section.cloud-box {
+ background-color: #eff6ff;
+ border-color: #93c5fd;
+ }
+
+ .backup-section h4 {
+ font-size: 13px;
+ font-weight: 800;
+ color: var(--text-main);
+ }
+
+ .backup-section p {
+ font-size: 12px;
+ color: var(--text-sub);
+ }
+
+ .btn-row-2 {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 8px;
+ }
+
+ .btn-sec {
+ min-height: 40px;
+ padding: 9px 10px;
+ border-radius: 10px;
+ font-size: 12px;
+ font-weight: 700;
+ text-align: center;
+ border: 1px solid var(--border-strong);
+ background-color: #ffffff;
+ color: var(--text-main);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ }
+
+ .btn-sec.dark { background-color: #1e293b; color: #ffffff; border-color: #1e293b; }
+ .btn-sec.blue { background-color: var(--primary); color: #ffffff; border-color: var(--primary); }
+ .btn-sec.green { background-color: var(--emerald); color: #ffffff; border-color: var(--emerald); }
+ .btn-sec.danger { background-color: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+
+ .url-input {
+ width: 100%;
+ min-height: 40px;
+ padding: 8px 10px;
+ font-size: 13px;
+ border: 1px solid var(--border-strong);
+ border-radius: 8px;
+ background-color: #ffffff;
+ outline: none;
+ }
+
+ .backup-textarea {
+ width: 100%;
+ height: 76px;
+ padding: 8px;
+ font-size: 12px;
+ border: 1px solid var(--border-strong);
+ border-radius: 8px;
+ resize: none;
+ }
+
+ .empty-state {
+ text-align: center;
+ padding: 32px 16px;
+ color: var(--text-muted);
+ font-size: 13px;
+ }
+
+ .toast-box {
+ position: fixed;
+ top: 72px;
+ left: 50%;
+ transform: translateX(-50%);
+ z-index: 9999;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ width: max-content;
+ max-width: 90vw;
+ pointer-events: none;
+ }
+
+ .toast {
+ background-color: #0f172a;
+ color: #ffffff;
+ padding: 12px 18px;
+ border-radius: 12px;
+ font-size: 13px;
+ font-weight: 800;
+ box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+ text-align: center;
+ }
+
+ .toast.success { background-color: var(--emerald-dark); }
+ .toast.error { background-color: var(--danger); }
+ /* ================= v5 디자인 정리 ================= */
+ :root {
+ --bg-body: #f2f4f6;
+ --bg-subtle: #f7f8fa;
+ --border-color: #eceef1;
+ --border-strong: #dfe2e6;
+ --text-main: #191f28;
+ --text-sub: #4e5968;
+ --text-muted: #8b95a1;
+ --primary: #3182f6;
+ --primary-dark: #1b64da;
+ --primary-bg: #e8f3ff;
+ --emerald: #12b886;
+ --emerald-dark: #0ca678;
+ --emerald-bg: #e6fcf5;
+ --indigo: #5b5bd6;
+ --danger: #f04452;
+ --danger-bg: #ffeef0;
+ --radius-lg: 20px;
+ --radius-md: 14px;
+ --shadow-sm: none;
+ --shadow-md: 0 8px 24px rgba(0, 23, 51, 0.08);
+ --tabbar-h: 64px;
+ }
+
+ body {
+ font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+ letter-spacing: -0.01em;
+ -webkit-font-smoothing: antialiased;
+ }
+
+ /* 헤더: 한 줄로 가볍게 */
+ .app-header {
+ background-color: rgba(255, 255, 255, 0.92);
+ -webkit-backdrop-filter: saturate(180%) blur(16px);
+ backdrop-filter: saturate(180%) blur(16px);
+ border-bottom: 1px solid var(--border-color);
+ box-shadow: none;
+ padding-top: env(safe-area-inset-top);
+ }
+ .header-inner { padding: 10px 16px 12px; gap: 10px; }
+ .header-top { flex-wrap: nowrap; }
+ .brand-icon {
+ width: 32px; height: 32px; border-radius: 10px; font-size: 16px;
+ background: var(--primary);
+ }
+ .brand-title { font-size: 18px; letter-spacing: -0.02em; }
+ .sync-pill, .btn-backup {
+ min-height: 34px; border-radius: 999px; border: none;
+ background-color: var(--bg-subtle); font-size: 12px; font-weight: 700;
+ }
+ .sync-pill.connected { background-color: var(--emerald-bg); color: var(--emerald-dark); border: none; }
+ .sync-pill.syncing { background-color: var(--primary-bg); color: var(--primary-dark); border: none; }
+ .sync-pill.error { background-color: var(--danger-bg); color: var(--danger); border: none; }
+ .month-bar { background: var(--bg-subtle); border: none; border-radius: 14px; padding: 3px; }
+ .month-btn { box-shadow: none; background: transparent; color: var(--text-sub); height: 36px; }
+ .month-btn:active { background: #e5e8eb; }
+ .month-input { font-size: 16px; }
+
+ .container { padding: 16px; gap: 16px; }
+
+ /* 대시보드 카드 */
+ .dashboard-grid { gap: 8px; }
+ .stat-card {
+ border: none; border-radius: 18px; padding: 14px 16px; gap: 2px;
+ }
+ .stat-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+ .stat-value { font-size: 20px; letter-spacing: -0.03em; }
+ .stat-sub { font-size: 11px; }
+ .stat-card.dark {
+ background: var(--text-main); border: none;
+ }
+ .stat-card.dark .stat-label { color: #b0b8c1; }
+ .stat-card.dark .stat-sub { color: #ffd43b; }
+
+ /* 카드 · 폼 */
+ .card { border: none; border-radius: var(--radius-lg); padding: 20px 18px; }
+ .card-header { border-bottom: none; padding-bottom: 0; margin-bottom: 18px; }
+ .card-title { font-size: 18px; letter-spacing: -0.02em; }
+ .title-bar { display: none; }
+ .card-desc { font-size: 13px; color: var(--text-muted); }
+ .form-grid > * { min-width: 0; } /* 판매 화면이 오른쪽으로 삐져나가던 문제 수정 */
+ .form-grid { gap: 14px; }
+ .form-label { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+ .form-control {
+ min-height: 50px; border-radius: var(--radius-md);
+ background-color: var(--bg-subtle); border: 1px solid transparent; font-weight: 600;
+ }
+ .form-control:focus { background-color: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.15); }
+ select.form-control { width: 100%; max-width: 100%; text-overflow: ellipsis; }
+ .calc-banner { border: none; border-radius: var(--radius-md); }
+ .btn-primary-full {
+ min-height: 54px; border-radius: 16px; font-size: 17px; box-shadow: none;
+ }
+ .btn-primary-full:active { transform: scale(0.98); }
+ .btn-primary-full.blue { box-shadow: none; }
+ .sale-mode-selector { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: none; }
+ .mode-card-btn { border-radius: 12px; min-width: 0; }
+ .mode-card-btn .mode-title, .mode-card-btn .mode-sub { white-space: normal; word-break: keep-all; }
+ .modal-backdrop { z-index: 100; }
+ .toast-box { z-index: 10000; }
+ .shipping-box, .preview-box { border: none !important; background-color: var(--bg-subtle) !important; border-radius: var(--radius-md) !important; }
+ .search-input { background-color: var(--bg-subtle); border: 1px solid transparent; border-radius: 12px; }
+ .checkbox-pill { border-radius: 12px; }
+
+ /* 목록 카드 */
+ .item-card { border: 1px solid var(--border-color); border-radius: 16px; box-shadow: none; }
+ .metrics-box { background-color: var(--bg-subtle); border: none; border-radius: 12px; }
+ .btn-step, .btn-mini-edit, .btn-mini-sell, .btn-mini-del { border-radius: 10px; }
+ .badge { border-radius: 999px; }
+
+ /* 탭 */
+ .tab-nav { border: none; padding: 4px; border-radius: 16px; background-color: #e5e8eb; gap: 4px; }
+ .tab-btn { background: transparent; min-height: 44px; border-radius: 12px; color: var(--text-sub); font-weight: 700; }
+ .tab-btn.active-inv, .tab-btn.active-sell, .tab-btn.active-settle {
+ background-color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+ }
+ .tab-btn.active-inv { color: var(--emerald-dark); }
+ .tab-btn.active-sell { color: var(--primary); }
+ .tab-btn.active-settle { color: var(--text-main); }
+
+ /* 모달 */
+ .modal-box { border-radius: 24px; }
+ .backup-section { border: none; background: var(--bg-subtle); border-radius: 16px; }
+ .btn-sec { border-radius: 12px; }
+ .url-input { border-radius: 12px; min-height: 46px; font-size: 15px; }
+
+ /* 아이폰: 아래쪽 탭바 (앱처럼) */
+ @media (max-width: 719px) {
+ .swipe-hint { display: none; }
+ .tab-nav {
+ position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+ border-radius: 0; padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+ background-color: rgba(255, 255, 255, 0.94);
+ -webkit-backdrop-filter: saturate(180%) blur(16px);
+ backdrop-filter: saturate(180%) blur(16px);
+ border-top: 1px solid var(--border-color);
+ }
+ .tab-btn { font-size: 13px; min-height: 48px; padding: 6px 2px; }
+ .tab-btn.active-inv, .tab-btn.active-sell, .tab-btn.active-settle {
+ background-color: var(--bg-subtle); box-shadow: none;
+ }
+ body { padding-bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom)); }
+ .stat-value { font-size: 19px; }
+ .header-actions .btn-backup span { font-size: 0; }
+ .header-actions .btn-backup span::before { content: "⚙️ 설정"; font-size: 12px; }
+ }
+
+ @media (min-width: 720px) {
+ .container, .header-inner { max-width: 960px; }
+ .stat-value { font-size: 22px; }
+ }
+
+ </style>
+</head>
+<body>
+
+ <header class="app-header">
+ <div class="header-inner">
+ <div class="header-top">
+ <div class="brand">
+ <div class="brand-icon">₩</div>
+ <div class="brand-title">스마트 매출장부</div>
+ </div>
+ <div class="header-actions">
+ <button type="button" id="syncStatusPill" class="sync-pill" onclick="manualSyncNow()" title="터치하면 구글 시트와 즉시 동기화합니다">
+ ⚪ 준비중
+ </button>
+ <button type="button" class="btn-backup" onclick="openBackupModal()">
+ <span>⚙️ 시트연동·백업</span>
+ </button>
+ </div>
+ </div>
+
+ <div class="month-bar">
+ <button type="button" class="month-btn" onclick="changeMonth(-1)" aria-label="이전 달">&lt;</button>
+ <div class="month-center">
+ <span>📅</span>
+ <input type="month" id="monthPicker" class="month-input" onchange="onMonthChange(this.value)">
+ </div>
+ <button type="button" class="month-btn" onclick="changeMonth(1)" aria-label="다음 달">&gt;</button>
+ </div>
+ </div>
+ </header>
+
+ <main class="container">
+
+ <section class="dashboard-grid" aria-label="월별 핵심 정산">
+ <div class="stat-card">
+ <div class="stat-label" id="lblMonthTitle">이번 달 매출액</div>
+ <div class="stat-value" id="dashSales">0원</div>
+ <div class="stat-sub" id="dashSalesCount">판매 0건</div>
+ </div>
+
+ <div class="stat-card">
+ <div class="stat-label">총 원가·부대비용</div>
+ <div class="stat-value" id="dashCost">0원</div>
+ <div class="stat-sub" id="dashCostSub">원가 0 + 배송·수수료 0</div>
+ </div>
+
+ <div class="stat-card">
+ <div class="stat-label">월 실질 순이익</div>
+ <div class="stat-value text-profit" id="dashProfit">0원</div>
+ <div class="stat-sub">매출 - 원가 - 택배·수수료</div>
+ </div>
+
+ <div class="stat-card">
+ <div class="stat-label">평균 순이익률</div>
+ <div class="stat-value text-indigo" id="dashMargin">0.0%</div>
+ <div class="stat-sub">순이익 ÷ 총 매출액</div>
+ </div>
+
+ <div class="stat-card dark">
+ <div class="stat-label">현재 총 보유 재고 자산</div>
+ <div class="stat-value" id="dashStockValue">0원</div>
+ <div class="stat-sub" id="dashStockCount">총 남은 개수: 0개 (0종)</div>
+ </div>
+ </section>
+
+ <nav class="tab-nav" role="tablist">
+ <button type="button" role="tab" class="tab-btn active-inv" id="tabBtn-inventory" data-tab="inventory" onclick="switchTab('inventory')">
+ 📦 재고/매입 (<span id="tabStockBadge">0</span>)
+ </button>
+ <button type="button" role="tab" class="tab-btn" id="tabBtn-sell" data-tab="sell" onclick="switchTab('sell')">
+ 💰 판매 등록
+ </button>
+ <button type="button" role="tab" class="tab-btn" id="tabBtn-settlement" data-tab="settlement" onclick="switchTab('settlement')">
+ 📊 판매내역/정산
+ </button>
+ </nav>
+
+ <div class="swipe-hint">화면을 좌우로 밀어도 탭이 바뀌어요</div>
+
+ <div id="swipeViewport" class="swipe-viewport">
+ <div id="swipeTrack" class="swipe-track">
+
+ <!-- TAB 1: 재고 / 매입 관리 -->
+ <section id="panel-inventory" class="tab-panel">
+ <div class="card">
+ <div class="card-header">
+ <div class="card-title">
+ <span class="title-bar"></span>
+ <span>재고 매입(입고) 등록</span>
+ </div>
+ <div class="card-desc">사입해 둔 물건의 원가와 수량을 입력하면 보유 재고로 등록됩니다.</div>
+ </div>
+
+ <div id="purchaseForm" class="form-grid">
+ <div class="form-grid two-col">
+ <div class="form-group">
+ <label class="form-label" for="purDate">매입일 <span class="req">*</span></label>
+ <input type="date" id="purDate" class="form-control">
+ </div>
+ <div class="form-group">
+ <label class="form-label" for="purName">품목명 <span class="req">*</span></label>
+ <input type="text" id="purName" class="form-control" placeholder="예: 무선 이어폰, 텀블러">
+ </div>
+ </div>
+
+ <div class="form-group">
+ <label class="form-label" for="purMemo">카테고리 / 메모 (선택)</label>
+ <input type="text" id="purMemo" class="form-control" placeholder="예: 도매A, 블랙 색상, 1차 입고">
+ </div>
+
+ <div class="form-grid two-col">
+ <div class="form-group">
+ <label class="form-label" for="purCost">개당 매입원가(원) <span class="req">*</span></label>
+ <input type="text" inputmode="numeric" id="purCost" class="form-control" placeholder="예: 10,000" oninput="onNumberInput(this); updatePurchaseCalc()">
+ </div>
+ <div class="form-group">
+ <label class="form-label" for="purQty">매입 수량(개) <span class="req">*</span></label>
+ <input type="number" inputmode="numeric" id="purQty" class="form-control" min="1" step="1" value="1" oninput="updatePurchaseCalc()">
+ </div>
+ </div>
+
+ <div class="calc-banner">
+ <span>총 매입금액 (원가 × 수량)</span>
+ <strong id="purTotalText">0원</strong>
+ </div>
+
+ <button type="button" id="btnSubmitPurchase" class="btn-primary-full">+ 재고 입고 등록</button>
+ </div>
+ </div>
+
+ <div class="card">
+ <div class="card-header">
+ <div class="card-title">보유 재고 및 매입 내역</div>
+ <div class="card-desc">카드 우측의 - / + 버튼이나 [수정]으로 수량·원가를 바로 조절할 수 있습니다.</div>
+ </div>
+
+ <div class="filter-row">
+ <input type="text" id="invSearch" class="search-input" placeholder="품목명 또는 메모 검색..." oninput="renderInventoryList()">
+ <label class="checkbox-pill">
+ <input type="checkbox" id="hideSoldOut" onchange="renderInventoryList()">
+ <span>품절 숨기기</span>
+ </label>
+ </div>
+
+ <div id="inventoryList" class="item-list"></div>
+ </div>
+ </section>
+
+ <!-- TAB 2: 판매 등록 -->
+ <section id="panel-sell" class="tab-panel inactive">
+ <div class="card">
+ <div class="card-header">
+ <div class="card-title">
+ <span class="title-bar blue"></span>
+ <span>판매 정산 등록</span>
+ </div>
+ <div class="card-desc">보유 재고 차감 또는 무재고 직발송을 선택하고 택배비·수수료까지 반영해 정산합니다.</div>
+ </div>
+
+ <div id="saleForm" class="form-grid">
+ <div class="form-group">
+ <label class="form-label">판매 거래 방식 선택 <span class="req">*</span></label>
+ <div class="sale-mode-selector">
+ <button type="button" id="modeBtnStock" class="mode-card-btn active-stock" onclick="setSaleMode('stock')">
+ <span class="mode-title">📦 보유 재고에서 판매</span>
+ <span class="mode-sub">등록된 재고에서 차감</span>
+ </button>
+ <button type="button" id="modeBtnDirect" class="mode-card-btn" onclick="setSaleMode('direct')">
+ <span class="mode-title">🚚 무재고 / 바로 택배 발송</span>
+ <span class="mode-sub">매입 없이 주문 즉시 발송</span>
+ </button>
+ </div>
+ </div>
+
+ <div id="stockSaleSection" class="form-grid">
+ <div class="form-group">
+ <label class="form-label" for="saleLotSelect">판매할 재고 품목 선택 <span class="req">*</span></label>
+ <select id="saleLotSelect" class="form-control" onchange="onSelectLotForSale()">
+ <option value="">-- 보유 재고 중에서 선택하세요 --</option>
+ </select>
+ </div>
+
+ <div id="selectedLotBox" class="selected-lot-card">
+ <div style="display:flex; justify-content:space-between; align-items:center;">
+ <strong id="selLotName" style="font-size:14px; color:#0f172a;">-</strong>
+ <span id="selLotDate" style="font-size:11px; color:#475569;"></span>
+ </div>
+ <div style="display:flex; justify-content:space-between; font-size:12px; color:#1e40af; font-weight:700;">
+ <span>개당 원가: <strong id="selLotCost">0원</strong></span>
+ <span>남은 개수: <strong id="selLotRemain">0개</strong></span>
+ </div>
+ </div>
+ </div>
+
+ <div id="directSaleSection" class="form-grid" style="display:none;">
+ <div class="form-grid two-col">
+ <div class="form-group">
+ <label class="form-label" for="directItemName">품목명 직접 입력 <span class="req">*</span></label>
+ <input type="text" id="directItemName" class="form-control" placeholder="예: 위탁패딩, 주문건 상품명">
+ </div>
+ <div class="form-group">
+ <label class="form-label" for="directUnitCost">개당 매입원가(원) <span class="req">*</span></label>
+ <input type="text" inputmode="numeric" id="directUnitCost" class="form-control" placeholder="0원 입력 가능" oninput="onNumberInput(this); updateSalePreview()">
+ </div>
+ </div>
+ <div class="form-group">
+ <label class="form-label" for="directMemo">카테고리 / 메모 (선택)</label>
+ <input type="text" id="directMemo" class="form-control" placeholder="예: 도매처 직배송, 옵션/색상 메모">
+ </div>
+ </div>
+
+ <div class="form-grid three-col">
+ <div class="form-group">
+ <label class="form-label" for="saleDate">판매일 <span class="req">*</span></label>
+ <input type="date" id="saleDate" class="form-control">
+ </div>
+
+ <div class="form-group">
+ <label class="form-label" for="saleQty">
+ <span>판매 수량(개) <span class="req">*</span></span>
+ <button type="button" id="btnMaxQty" class="btn-link-small" onclick="setMaxQty()">전량</button>
+ </label>
+ <input type="number" inputmode="numeric" id="saleQty" class="form-control" min="1" step="1" value="1" oninput="updateSalePreview()">
+ </div>
+
+ <div class="form-group">
+ <label class="form-label" for="salePrice">개당 판매가(원) <span class="req">*</span></label>
+ <input type="text" inputmode="numeric" id="salePrice" class="form-control" placeholder="예: 25,000" oninput="onNumberInput(this); updateSalePreview()">
+ </div>
+ </div>
+
+ <div class="form-grid two-col">
+ <div class="form-group">
+ <label class="form-label" for="saleShippingFee">판매자 부담 택배비(원)</label>
+ <input type="text" inputmode="numeric" id="saleShippingFee" class="form-control" placeholder="예: 3,500 (없으면 0)" oninput="onNumberInput(this); updateSalePreview()">
+ </div>
+ <div class="form-group">
+ <label class="form-label" for="salePlatformFee">마켓/결제 수수료(원)</label>
+ <input type="text" inputmode="numeric" id="salePlatformFee" class="form-control" placeholder="예: 1,200 (없으면 0)" oninput="onNumberInput(this); updateSalePreview()">
+ </div>
+ </div>
+
+ <div class="form-group">
+ <label class="form-label" for="saleMemo">판매처 / 거래 메모 (선택)</label>
+ <input type="text" id="saleMemo" class="form-control" placeholder="예: 스마트스토어, 인스타 주문, 당근 직거래">
+ </div>
+
+ <div id="shippingBox" class="shipping-box">
+ <div class="form-group" style="gap:8px;">
+ <label class="form-label" style="margin:0;">
+ <span>거래 형태 선택</span>
+ <span id="shippingStatusBadge" style="font-size:11px; font-weight:700; color:#059669;">🤝 직거래 (구매자만 입력)</span>
+ </label>
+ <div class="trade-type-toggle">
+ <button type="button" id="btnTradeDirect" class="trade-type-btn active-direct-trade" onclick="setTradeDeliveryMode(false)">
+ 🤝 직거래
+ </button>
+ <button type="button" id="btnTradeParcel" class="trade-type-btn" onclick="setTradeDeliveryMode(true)">
+ 📮 택배 거래
+ </button>
+ </div>
+ </div>
+
+ <div id="directBuyerFields" class="trade-sub-fields open">
+ <div class="form-group">
+ <label class="form-label" for="directBuyerName">구매자 (이름 / 닉네임, 선택)</label>
+ <input type="text" id="directBuyerName" class="form-control" placeholder="예: 당근 김민수 / 단골 고객">
+ </div>
+ </div>
+
+ <div id="shippingFields" class="trade-sub-fields">
+ <div class="form-grid two-col">
+ <div class="form-group">
+ <label class="form-label" for="shipName">수령인 이름</label>
+ <input type="text" id="shipName" class="form-control" placeholder="예: 김효진">
+ </div>
+ <div class="form-group">
+ <label class="form-label" for="shipTracking">송장번호 (나중에 등록 가능)</label>
+ <input type="text" id="shipTracking" class="form-control" placeholder="예: CJ대한통운 1234-5678-9012">
+ </div>
+ </div>
+ <div class="form-group">
+ <label class="form-label" for="shipAddress">배송지 주소</label>
+ <input type="text" id="shipAddress" class="form-control" placeholder="예: 경기도 김포시 한강중앙로 123, 101동 202호">
+ </div>
+ </div>
+ </div>
+
+ <div class="preview-box">
+ <div style="font-size:13px; font-weight:800; color:#0f172a; margin-bottom:2px;">✨ 실시간 실질 순이익 정산 미리보기</div>
+ <div class="preview-row">
+ <span>예상 총 매출액</span>
+ <strong id="prevRev">0원</strong>
+ </div>
+ <div class="preview-row">
+ <span>예상 총 매입원가</span>
+ <strong id="prevCost">0원</strong>
+ </div>
+ <div class="preview-row">
+ <span>택배비 + 수수료 차감</span>
+ <strong id="prevExtraCost" style="color:#d97706;">0원</strong>
+ </div>
+ <div id="prevResultBox" class="preview-highlight">
+ <div>
+ <div style="font-size:11px; font-weight:700; color:#475569;">실질 총 순이익</div>
+ <div id="prevTotalProfit" style="font-size:18px; font-weight:800;">0원</div>
+ </div>
+ <div style="text-align:right;">
+ <div style="font-size:11px; font-weight:700; color:#475569;">실질 이익률</div>
+ <div id="prevMarginRate" style="font-size:18px; font-weight:800;">0.0%</div>
+ </div>
+ </div>
+ </div>
+
+ <button type="button" id="btnSubmitSale" class="btn-primary-full blue">✓ 판매 정산 등록</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- TAB 3: 판매내역 / 월별정산 -->
+ <section id="panel-settlement" class="tab-panel inactive">
+ <div class="card">
+ <div class="card-header">
+ <div class="card-title">월별 매출·실질 순이익 추이</div>
+ <div class="card-desc">막대를 터치하면 해당 월의 정산 내역이 선택됩니다.</div>
+ </div>
+ <div id="monthlyChart" class="chart-wrap"></div>
+ <div class="chart-legend">
+ <span><i class="legend-dot" style="background:#93c5fd;"></i>총 매출액</span>
+ <span><i class="legend-dot" style="background:#059669;"></i>실질 순이익</span>
+ </div>
+ </div>
+
+ <div class="card">
+ <div class="card-header">
+ <div class="card-title">다각도 이익 정산 통계</div>
+ <div class="card-desc">월별 추이, 품목별 효자 상품, 직거래·택배 거래 비중을 비교해보세요.</div>
+ </div>
+
+ <div class="sub-pill-tabs">
+ <button type="button" id="statTab-monthly" class="sub-pill-btn active" onclick="switchStatSubTab('monthly')">📅 월별 요약</button>
+ <button type="button" id="statTab-item" class="sub-pill-btn" onclick="switchStatSubTab('item')">📦 품목별 순위</button>
+ <button type="button" id="statTab-channel" class="sub-pill-btn" onclick="switchStatSubTab('channel')">🚚 거래형태·판매처</button>
+ </div>
+
+ <div id="statSubContent" class="item-list"></div>
+ </div>
+
+ <div class="card">
+ <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+ <div>
+ <div class="card-title">상세 판매 내역 (<span id="salesMonthLabel">선택 월</span>)</div>
+ <div class="card-desc">택배 건의 [송장입력/수정] 버튼으로 나중에 송장번호를 바로 채울 수 있습니다.</div>
+ </div>
+ <select id="salesFilterMode" class="search-input" style="max-width:140px; flex:none;" onchange="renderSalesList()">
+ <option value="selected">선택 월만 보기</option>
+ <option value="all">전체 기간 보기</option>
+ </select>
+ </div>
+
+ <div class="filter-row">
+ <input type="text" id="salesSearch" class="search-input" placeholder="품목명, 구매자, 수령인, 송장번호, 판매처 검색..." oninput="renderSalesList()">
+ <label id="missingTrackLabel" class="checkbox-pill">
+ <input type="checkbox" id="filterMissingTracking" onchange="onToggleMissingTrack()">
+ <span>📮 송장 미입력만 (<span id="missingTrackCount">0</span>)</span>
+ </label>
+ </div>
+
+ <div id="salesHistoryList" class="item-list"></div>
+ </div>
+ </section>
+
+ </div>
+ </div>
+
+ </main>
+
+ <!-- 구글 시트 연동 및 데이터 백업 모달 -->
+ <div id="backupModal" class="modal-backdrop" onclick="if(event.target===this) closeBackupModal()">
+ <div class="modal-box">
+ <div class="modal-head">
+ <h3>⚙️ 구글 시트 연동 및 백업 관리</h3>
+ <button type="button" class="btn-close" onclick="closeBackupModal()">&times;</button>
+ </div>
+
+ <div class="backup-section cloud-box">
+ <h4>☁️ 구글 드라이브(구글 시트) 연동 상태</h4>
+ <p id="cloudModeDesc">Apps Script 웹 앱 주소(/exec)와 비밀번호를 한 번만 입력하면, 이 기기에서 자동으로 구글 시트와 동기화됩니다.</p>
+ <div id="externalUrlWrap" style="display:none; flex-direction:column; gap:8px;">
+ <input type="url" id="sheetUrlInput" class="url-input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+ <input type="password" id="apiKeyInput" class="url-input" placeholder="비밀번호 (Code.gs의 API_KEY)" autocomplete="current-password">
+ <div class="btn-row-2">
+ <button type="button" class="btn-sec blue" onclick="saveSheetUrl()">💾 저장하고 불러오기</button>
+ <button type="button" class="btn-sec danger" onclick="disconnectSheetUrl()">🔌 연동 해제</button>
+ </div>
+ </div>
+ <div class="btn-row-2">
+ <button type="button" class="btn-sec green" onclick="pullFromCloud(true)">🔄 지금 동기화</button>
+ <button type="button" class="btn-sec" onclick="forcePushToCloud()">⬆️ 이 기기 내용으로 덮어쓰기</button>
+ </div>
+ <div id="lastSyncInfo" style="font-size:11px; color:#1e40af; font-weight:700;">연동 확인 중...</div>
+ </div>
+
+ <div class="backup-section">
+ <h4>1. 백업 코드 복사하기 · 붙여넣기(복원)</h4>
+ <p>현재 입력된 모든 재고와 판매·배송 기록을 코드로 복사해 보관하거나 붙여넣어 복원할 수 있습니다.</p>
+ <button type="button" class="btn-sec dark" onclick="copyBackupCode()">📋 백업 코드 복사하기</button>
+ <textarea id="restoreCodeArea" class="backup-textarea" placeholder="여기에 복사해둔 백업 코드를 붙여넣고 아래 복원 버튼을 누르세요."></textarea>
+ <button type="button" class="btn-sec blue" onclick="restoreFromCode()">📥 백업 코드 붙여넣기(복원)</button>
+ </div>
+
+ <div class="backup-section">
+ <h4>2. 엑셀(CSV) 다운로드</h4>
+ <div class="btn-row-2">
+ <button type="button" class="btn-sec" onclick="exportCSV('inventory')">📊 재고목록 CSV</button>
+ <button type="button" class="btn-sec" onclick="exportCSV('sales')">📊 판매내역 CSV</button>
+ </div>
+ </div>
+
+ <div class="backup-section">
+ <h4>3. 샘플 데이터 넣기 & 전체 초기화</h4>
+ <p>보유재고 판매, 무재고 택배발송(송장 미입력 포함), 직거래 사례를 한 번에 채워 테스트하거나 초기화합니다.</p>
+ <div class="btn-row-2">
+ <button type="button" class="btn-sec" onclick="loadSampleData()">✨ 샘플 데이터 넣기</button>
+ <button type="button" class="btn-sec danger" onclick="confirmResetAll()">🗑️ 전체 초기화</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- 재고 빠른 수정 모달 -->
+ <div id="editLotModal" class="modal-backdrop" onclick="if(event.target===this) closeEditLotModal()">
+ <div class="modal-box" style="max-width:390px;">
+ <div class="modal-head">
+ <h3>✏️ 보유 재고 빠른 수정</h3>
+ <button type="button" class="btn-close" onclick="closeEditLotModal()">&times;</button>
+ </div>
+ <input type="hidden" id="editLotId">
+ <div class="form-group">
+ <label class="form-label" for="editLotName">품목명</label>
+ <input type="text" id="editLotName" class="form-control">
+ </div>
+ <div class="form-group">
+ <label class="form-label" for="editLotMemo">메모</label>
+ <input type="text" id="editLotMemo" class="form-control">
+ </div>
+ <div class="form-grid two-col">
+ <div class="form-group">
+ <label class="form-label" for="editLotCost">개당 매입원가(원)</label>
+ <input type="text" inputmode="numeric" id="editLotCost" class="form-control" oninput="onNumberInput(this)">
+ </div>
+ <div class="form-group">
+ <label class="form-label" for="editLotRemain">남은 개수(개)</label>
+ <input type="number" inputmode="numeric" id="editLotRemain" class="form-control" min="0" step="1">
+ </div>
+ </div>
+ <div class="btn-row-2" style="margin-top:4px;">
+ <button type="button" class="btn-sec" onclick="closeEditLotModal()">취소</button>
+ <button type="button" class="btn-sec blue" onclick="saveEditedLot()">💾 수정 저장</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- 송장번호 빠른 입력/수정 모달 -->
+ <div id="editTrackModal" class="modal-backdrop" onclick="if(event.target===this) closeEditTrackModal()">
+ <div class="modal-box" style="max-width:390px;">
+ <div class="modal-head">
+ <h3>🚚 송장번호 등록 · 수정</h3>
+ <button type="button" class="btn-close" onclick="closeEditTrackModal()">&times;</button>
+ </div>
+ <input type="hidden" id="editTrackSaleId">
+ <div id="editTrackTargetInfo" style="font-size:12px; color:#475569; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+ <div class="form-group">
+ <label class="form-label" for="editTrackInput">택배사 및 송장번호</label>
+ <input type="text" id="editTrackInput" class="form-control" placeholder="예: CJ대한통운 1234-5678-9012">
+ </div>
+ <div class="btn-row-2" style="margin-top:4px;">
+ <button type="button" class="btn-sec" onclick="closeEditTrackModal()">취소</button>
+ <button type="button" class="btn-sec blue" onclick="saveEditedTracking()">💾 송장 저장</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- 커스텀 확인 모달 -->
+ <div id="confirmModal" class="modal-backdrop">
+ <div class="modal-box" style="max-width:340px;">
+ <div class="modal-head">
+ <h3 id="confirmTitle">확인</h3>
+ </div>
+ <p id="confirmMsg" style="font-size:13px; color:#475569; line-height:1.5;">진행하시겠습니까?</p>
+ <div class="btn-row-2" style="margin-top:4px;">
+ <button type="button" class="btn-sec" onclick="closeConfirmModal()">취소</button>
+ <button type="button" class="btn-sec" id="confirmOkBtn" style="background:#dc2626; color:#fff; border-color:#dc2626;">확인</button>
+ </div>
+ </div>
+ </div>
+
+ <div id="toastContainer" class="toast-box"></div>
+
+ <script>
+ const STORAGE_KEY = 'smart_sales_ledger_v4';
+ const SHEET_URL_KEY = 'smart_sales_ledger_sheet_url';
+ const LEGACY_KEYS = ['smart_sales_ledger_v3', 'smart_sales_ledger_v2', 'smart_sales_ledger_v1'];
+ const AUTO_SYNC_INTERVAL_MS = 20000;
+ const TAB_ORDER = ['inventory', 'sell', 'settlement'];
+
+ // 동적 GAS 호스팅 감지 (iOS 사파리 지연 주입 대응)
+ function isGasHosted() {
+ return false; // 화면은 외부 사이트에서 열림 (구글 배너 없음)
+ }
+
+ let memoryStorage = {};
+
+ function safeStorageGet(key) {
+ try {
+ return window.localStorage.getItem(key);
+ } catch (e) {
+ return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+ }
+ }
+
+ function safeStorageSet(key, val) {
+ memoryStorage[key] = String(val);
+ try {
+ window.localStorage.setItem(key, String(val));
+ } catch (e) {}
+ }
+
+ function safeStorageRemove(key) {
+ delete memoryStorage[key];
+ try {
+ window.localStorage.removeItem(key);
+ } catch (e) {}
+ }
+
+ function getTodayStr() {
+ const d = new Date();
+ const y = d.getFullYear();
+ const m = String(d.getMonth() + 1).padStart(2, '0');
+ const day = String(d.getDate()).padStart(2, '0');
+ return `${y}-${m}-${day}`;
+ }
+
+ function getTodayYM() {
+ return getTodayStr().slice(0, 7);
+ }
+
+ let state = {
+ lots: [],
+ sales: [],
+ selectedMonth: getTodayYM(),
+ sheetUrl: '',
+ apiKey: '',
+ updatedAt: 0
+ };
+
+ let currentTabIndex = 0;
+ let currentStatSubTab = 'monthly';
+ let currentSaleMode = 'stock';
+ let isParcelDelivery = false;
+ let confirmCallback = null;
+ let isSyncing = false;
+ let autoSyncTimer = null;
+ let lastLocalEditAt = 0;
+
+ function markLocalEdit() {
+ lastLocalEditAt = Date.now();
+ }
+
+ function formatKRW(num) {
+ return Math.round(Number(num) || 0).toLocaleString('ko-KR') + '원';
+ }
+
+ function formatNum(num) {
+ return Math.round(Number(num) || 0).toLocaleString('ko-KR');
+ }
+
+ function parseNum(val) {
+ if (typeof val === 'number') return isFinite(val) ? val : 0;
+ if (!val) return 0;
+ const parsed = Number(String(val).replace(/[^0-9.-]/g, ''));
+ return isFinite(parsed) ? parsed : 0;
+ }
+
+ function onNumberInput(el) {
+ const digits = String(el.value || '').replace(/[^0-9]/g, '');
+ el.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+ }
+
+ function esc(str) {
+ if (!str) return '';
+ return String(str)
+ .replace(/&/g, '&amp;')
+ .replace(/</g, '&lt;')
+ .replace(/>/g, '&gt;')
+ .replace(/"/g, '&quot;')
+ .replace(/'/g, '&#39;');
+ }
+
+ function copyTextToClipboard(text, successMsg) {
+ const temp = document.createElement('textarea');
+ temp.value = text;
+ document.body.appendChild(temp);
+ temp.select();
+ try {
+ document.execCommand('copy');
+ showToast(successMsg || '클립보드에 복사되었습니다!');
+ } catch (err) {
+ showToast('복사에 실패했습니다. 직접 선택하여 복사해주세요.', 'error');
+ }
+ document.body.removeChild(temp);
+ }
+
+ function showToast(msg, type = 'success') {
+ try {
+ const box = document.getElementById('toastContainer');
+ if (!box) return;
+ const el = document.createElement('div');
+ el.className = `toast ${type}`;
+ el.textContent = msg;
+ box.appendChild(el);
+ setTimeout(() => {
+ el.style.opacity = '0';
+ el.style.transition = 'opacity 0.25s';
+ setTimeout(() => {
+ if (el && el.parentNode) el.parentNode.removeChild(el);
+ }, 250);
+ }, 2600);
+ } catch (e) {}
+ }
+
+ function openConfirm(title, msg, onOk) {
+ document.getElementById('confirmTitle').textContent = title;
+ document.getElementById('confirmMsg').textContent = msg;
+ confirmCallback = onOk;
+ document.getElementById('confirmModal').classList.add('open');
+ }
+
+ function closeConfirmModal() {
+ document.getElementById('confirmModal').classList.remove('open');
+ confirmCallback = null;
+ }
+
+ document.getElementById('confirmOkBtn').addEventListener('click', () => {
+ if (typeof confirmCallback === 'function') confirmCallback();
+ closeConfirmModal();
+ });
+
+ function normalizeLoadedData(parsed) {
+ const safeParsed = parsed && typeof parsed === 'object' ? parsed : {};
+ const lots = Array.isArray(safeParsed.lots) ? safeParsed.lots.map(l => ({
+ id: String(l.id || ('lot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5))),
+ date: String(l.date || getTodayStr()),
+ name: String(l.name || ''),
+ memo: String(l.memo || ''),
+ unitCost: Number(l.unitCost) || 0,
+ initialQty: Number(l.initialQty) || 0,
+ remainQty: Number(l.remainQty) || 0
+ })) : [];
+
+ const sales = Array.isArray(safeParsed.sales) ? safeParsed.sales.map(s => ({
+ id: String(s.id || ('sale_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5))),
+ saleType: s.saleType || (s.lotId ? 'stock' : 'direct'),
+ lotId: s.lotId ? String(s.lotId) : null,
+ date: String(s.date || getTodayStr()),
+ itemName: String(s.itemName || ''),
+ itemMemo: String(s.itemMemo || ''),
+ unitCost: Number(s.unitCost) || 0,
+ salePrice: Number(s.salePrice) || 0,
+ qty: Number(s.qty) || 0,
+ shippingFee: Number(s.shippingFee) || 0,
+ platformFee: Number(s.platformFee) || 0,
+ memo: String(s.memo || ''),
+ isShipping: Boolean(s.isShipping || s.shipName || s.shipAddress || s.shipTracking),
+ buyerName: String(s.buyerName || ''),
+ shipName: String(s.shipName || ''),
+ shipAddress: String(s.shipAddress || ''),
+ shipTracking: String(s.shipTracking || '')
+ })) : [];
+
+ return {
+ lots,
+ sales,
+ updatedAt: Number(safeParsed.updatedAt) || 0
+ };
+ }
+
+ function hasCloudConnection() {
+ return isGasHosted() || Boolean(state.sheetUrl);
+ }
+
+ function saveLocalOnly(keepTimestamp = false) {
+ if (!keepTimestamp) {
+ state.updatedAt = Date.now();
+ }
+ try {
+ safeStorageSet(STORAGE_KEY, JSON.stringify({
+ v: 4,
+ updatedAt: state.updatedAt,
+ lots: state.lots,
+ sales: state.sales
+ }));
+ } catch (e) {}
+ }
+
+
+ function saveData(syncCloud = true) {
+ markLocalEdit();
+ saveLocalOnly(false);
+ setDirty(true);
+ if (syncCloud && hasCloudConnection()) {
+ pushToCloud(false).catch(() => {});
+ }
+ }
+
+ // ===== 동기화 상태 (비밀번호 · 덮어쓰기 방지) =====
+ const API_KEY_KEY = 'smart_sales_ledger_api_key';
+ const SYNCED_VERSION_KEY = 'smart_sales_ledger_synced_version';
+ const SYNCED_IDS_KEY = 'smart_sales_ledger_synced_ids';
+ const DIRTY_KEY = 'smart_sales_ledger_dirty';
+ const CONFLICT_BACKUP_KEY = 'smart_sales_ledger_conflict_backup';
+
+ function getSyncedVersion() { return Number(safeStorageGet(SYNCED_VERSION_KEY)) || 0; }
+ function isDirty() { return safeStorageGet(DIRTY_KEY) === '1'; }
+ function setDirty(v) { safeStorageSet(DIRTY_KEY, v ? '1' : '0'); }
+
+ // 시트와 맞춘 시점의 버전과 항목 ID 목록을 기억 (충돌 시 이 기기에서 새로 만든 항목을 찾기 위해)
+ function rememberSynced(version) {
+ safeStorageSet(SYNCED_VERSION_KEY, String(version || 0));
+ safeStorageSet(SYNCED_IDS_KEY, JSON.stringify({
+ lots: state.lots.map(l => l.id),
+ sales: state.sales.map(s => s.id)
+ }));
+ }
+
+ function getSyncedIds() {
+ try {
+ const v = JSON.parse(safeStorageGet(SYNCED_IDS_KEY) || '{}');
+ return { lots: new Set(v.lots || []), sales: new Set(v.sales || []) };
+ } catch (e) {
+ return { lots: new Set(), sales: new Set() };
+ }
+ }
+
+ function apiReadUrl() {
+ const sep = state.sheetUrl.includes('?') ? '&' : '?';
+ return `${state.sheetUrl}${sep}action=read&key=${encodeURIComponent(state.apiKey || '')}&t=${Date.now()}`;
+ }
+
+ async function apiRead() {
+ const res = await fetch(apiReadUrl(), { method: 'GET', cache: 'no-store' });
+ if (!res.ok) throw new Error(`HTTP ${res.status}`);
+ return res.json();
+ }
+
+ async function apiWrite(force) {
+ const res = await fetch(state.sheetUrl, {
+ method: 'POST',
+ headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+ body: JSON.stringify({
+ action: 'sync',
+ key: state.apiKey || '',
+ baseVersion: getSyncedVersion(),
+ force: Boolean(force),
+ lots: state.lots,
+ sales: state.sales
+ })
+ });
+ if (!res.ok) throw new Error(`HTTP ${res.status}`);
+ return res.json();
+ }
+
+ function authErrorMessage(data) {
+ if (data && data.code === 'auth') {
+ return '비밀번호가 맞지 않아요. ⚙️ 설정에서 확인해 주세요.';
+ }
+ return '';
+ }
+
+ function loadData() {
+ state.sheetUrl = (safeStorageGet(SHEET_URL_KEY) || '').trim();
+ state.apiKey = safeStorageGet(API_KEY_KEY) || '';
+ const urlWrap = document.getElementById('externalUrlWrap');
+ if (urlWrap) urlWrap.style.display = 'flex';
+ const urlInput = document.getElementById('sheetUrlInput');
+ if (urlInput) urlInput.value = state.sheetUrl;
+ const keyInput = document.getElementById('apiKeyInput');
+ if (keyInput) keyInput.value = state.apiKey;
+
+ try {
+ let raw = safeStorageGet(STORAGE_KEY);
+ if (!raw) {
+ for (const key of LEGACY_KEYS) {
+ const legacyRaw = safeStorageGet(key);
+ if (legacyRaw) {
+ raw = legacyRaw;
+ break;
+ }
+ }
+ }
+ if (raw) {
+ const parsed = JSON.parse(raw);
+ const norm = normalizeLoadedData(parsed);
+ state.lots = norm.lots;
+ state.sales = norm.sales;
+ state.updatedAt = norm.updatedAt;
+ saveLocalOnly(true);
+ }
+ } catch (e) {}
+ updateSyncBadge();
+ }
+
+ function saveSheetUrl() {
+ const inputVal = document.getElementById('sheetUrlInput').value.trim();
+ const keyVal = (document.getElementById('apiKeyInput').value || '').trim();
+ if (!inputVal || !inputVal.startsWith('https://script.google.com/')) {
+ showToast('올바른 Google Apps Script 웹 앱 URL(https://script.google.com/...)을 입력하세요.', 'error');
+ return;
+ }
+ if (!keyVal) {
+ showToast('Code.gs에 적은 비밀번호를 입력하세요.', 'error');
+ return;
+ }
+ const changedTarget = inputVal !== state.sheetUrl;
+ state.sheetUrl = inputVal;
+ state.apiKey = keyVal;
+ safeStorageSet(SHEET_URL_KEY, inputVal);
+ safeStorageSet(API_KEY_KEY, keyVal);
+ if (changedTarget) safeStorageSet(SYNCED_VERSION_KEY, '0');
+ updateSyncBadge('syncing');
+ startAutoSyncLoop();
+ pullFromCloud(true, true);
+ }
+
+ function disconnectSheetUrl() {
+ state.sheetUrl = '';
+ state.apiKey = '';
+ safeStorageRemove(SHEET_URL_KEY);
+ safeStorageRemove(API_KEY_KEY);
+ safeStorageRemove(SYNCED_VERSION_KEY);
+ document.getElementById('sheetUrlInput').value = '';
+ document.getElementById('apiKeyInput').value = '';
+ if (autoSyncTimer) {
+ clearInterval(autoSyncTimer);
+ autoSyncTimer = null;
+ }
+ updateSyncBadge();
+ showToast('구글 시트 연동이 해제되었습니다.');
+ }
+
+ function applyRemote(data) {
+ const remote = normalizeLoadedData(data);
+ state.lots = remote.lots;
+ state.sales = remote.sales;
+ state.updatedAt = remote.updatedAt || Date.now();
+ saveLocalOnly(true);
+ rememberSynced(remote.updatedAt);
+ setDirty(false);
+ renderAll();
+ }
+
+ // force=true: 이 기기에 저장 안 된 입력이 있어도 시트 내용으로 바꿈
+ async function pullFromCloud(notify = false, pushIfEmpty = false, force = false, resumed = false) {
+ if (!hasCloudConnection() || isSyncing) return;
+ if (!force && isDirty()) {
+ // 아직 시트에 못 올린 입력이 있으면 먼저 올린다 (불러오기로 지워지지 않게)
+ return pushToCloud(notify);
+ }
+ if (!notify && !force && !resumed && Date.now() - lastLocalEditAt < 15000) return;
+
+ isSyncing = true;
+ updateSyncBadge('syncing');
+
+ try {
+ const data = await apiRead();
+ if (!data || data.status !== 'ok') throw new Error(authErrorMessage(data) || (data && data.message) || '응답 오류');
+
+ const remoteEmpty = (!data.lots || data.lots.length === 0) && (!data.sales || data.sales.length === 0);
+ const localHasData = state.lots.length > 0 || state.sales.length > 0;
+
+ if (remoteEmpty && localHasData && pushIfEmpty) {
+ rememberSynced(Number(data.updatedAt) || 0);
+ setDirty(true);
+ isSyncing = false;
+ await pushToCloud(notify);
+ return;
+ }
+
+ if (!force && isDirty()) return; // 받아오는 사이에 새 입력이 생김 → 다음 차례에 먼저 올림
+
+ applyRemote(data);
+ updateSyncBadge('connected');
+ if (notify) showToast(`구글 시트 동기화 완료! (재고 ${state.lots.length}건, 판매 ${state.sales.length}건)`);
+ } catch (err) {
+ const msg = err.message || String(err);
+ updateSyncBadge('error', `동기화 실패: ${msg}`);
+ if (notify) showToast(msg.includes('비밀번호') ? msg : '구글 시트 연결에 실패했습니다.', 'error');
+ } finally {
+ isSyncing = false;
+ }
+ }
+
+ // 다른 기기가 먼저 저장했을 때: 시트 최신 내용 + 이 기기에서 새로 추가한 재고·판매만 합친다
+ function mergeNewLocalItems(remoteData) {
+ const remote = normalizeLoadedData(remoteData);
+ const synced = getSyncedIds();
+ const remoteLotIds = new Set(remote.lots.map(l => l.id));
+ const remoteSaleIds = new Set(remote.sales.map(s => s.id));
+
+ const newLots = state.lots.filter(l => !synced.lots.has(l.id) && !remoteLotIds.has(l.id));
+ const newSales = state.sales.filter(s => !synced.sales.has(s.id) && !remoteSaleIds.has(s.id));
+
+ const lots = remote.lots.concat(newLots.map(l => ({ ...l })));
+ newSales.forEach(s => {
+ if (s.saleType === 'stock' && s.lotId) {
+ // 새로 만든 재고에서 판 경우는 이미 이 기기에서 차감되어 있음
+ const isNewLot = newLots.some(l => l.id === s.lotId);
+ const lot = lots.find(l => l.id === s.lotId);
+ if (lot && !isNewLot) lot.remainQty = Math.max(0, (Number(lot.remainQty) || 0) - (Number(s.qty) || 0));
+ }
+ });
+
+ // 수정·삭제는 합칠 수 없어 원래 상태를 백업해 둔다
+ try {
+ safeStorageSet(CONFLICT_BACKUP_KEY, JSON.stringify({ v: 4, savedAt: Date.now(), lots: state.lots, sales: state.sales }));
+ } catch (e) {}
+
+ state.lots = lots;
+ state.sales = remote.sales.concat(newSales);
+ state.updatedAt = Date.now();
+ saveLocalOnly(true);
+ safeStorageSet(SYNCED_VERSION_KEY, String(remote.updatedAt || 0));
+ safeStorageSet(SYNCED_IDS_KEY, JSON.stringify({ lots: remote.lots.map(l => l.id), sales: remote.sales.map(x => x.id) }));
+ return newLots.length + newSales.length;
+ }
+
+ async function pushToCloud(notify = false, force = false, retry = 0) {
+ if (!hasCloudConnection()) return;
+ if (isSyncing && retry === 0) return;
+ isSyncing = true;
+ updateSyncBadge('syncing');
+ const editMarkAtStart = lastLocalEditAt;
+
+ try {
+ const data = await apiWrite(force);
+
+ if (data && data.status === 'conflict') {
+ if (retry >= 2) throw new Error('다른 기기와 저장이 겹쳤어요. 잠시 후 다시 시도해 주세요.');
+ const remoteData = await apiRead();
+ if (!remoteData || remoteData.status !== 'ok') throw new Error(authErrorMessage(remoteData) || '시트 불러오기 실패');
+ const added = mergeNewLocalItems(remoteData);
+ renderAll();
+ if (added > 0) {
+ await pushToCloud(notify, false, retry + 1);
+ } else {
+ setDirty(false);
+ updateSyncBadge('connected');
+ }
+ showToast('다른 기기에서 바뀐 내용을 먼저 불러왔어요. 이 기기에서 새로 입력한 항목은 합쳐서 저장했습니다. (수정·삭제는 다시 확인해 주세요)');
+ return;
+ }
+
+ if (!data || data.status !== 'ok') throw new Error(authErrorMessage(data) || (data && data.message) || '저장 오류');
+
+ safeStorageSet(SYNCED_VERSION_KEY, String(data.updatedAt || 0));
+ safeStorageSet(SYNCED_IDS_KEY, JSON.stringify({ lots: state.lots.map(l => l.id), sales: state.sales.map(s => s.id) }));
+ if (lastLocalEditAt === editMarkAtStart) setDirty(false);
+
+ updateSyncBadge('connected');
+ if (notify) showToast('현재 장부 데이터를 구글 시트에 저장했습니다!');
+ } catch (err) {
+ const msg = err.message || String(err);
+ updateSyncBadge('error', `전송 실패: ${msg}`);
+ if (notify || msg.includes('비밀번호') || msg.includes('겹쳤')) {
+ showToast(msg.includes('비밀번호') || msg.includes('겹쳤') ? msg : '구글 시트 전송에 실패했습니다 (이 기기에는 저장됨).', 'error');
+ }
+ } finally {
+ if (retry === 0) isSyncing = false;
+ }
+ // 전송 중에 새 입력이 있었다면 이어서 한 번 더 올린다
+ if (retry === 0 && isDirty() && lastLocalEditAt !== editMarkAtStart) {
+ setTimeout(() => pushToCloud(false).catch(() => {}), 300);
+ }
+ }
+
+ function forcePushToCloud() {
+ openConfirm('시트를 이 기기 내용으로 덮어쓸까요?', '다른 기기에서만 입력한 기록은 사라집니다. 평소에는 자동 동기화를 쓰시면 됩니다.', () => {
+ pushToCloud(true, true);
+ });
+ }
+
+ function manualSyncNow() {
+ if (!hasCloudConnection()) {
+ openBackupModal();
+ showToast('먼저 구글 시트 Apps Script URL과 비밀번호를 등록해주세요.');
+ return;
+ }
+ pullFromCloud(true);
+ }
+
+ function syncTick(resumed = false) {
+ if (document.hidden || isSyncing || !hasCloudConnection()) return;
+ if (isDirty()) pushToCloud(false).catch(() => {});
+ else pullFromCloud(false, false, false, resumed);
+ }
+
+ function startAutoSyncLoop() {
+ if (autoSyncTimer) clearInterval(autoSyncTimer);
+ if (!hasCloudConnection()) return;
+ autoSyncTimer = setInterval(syncTick, AUTO_SYNC_INTERVAL_MS);
+ }
+
+ // 앱을 다시 열거나 다른 앱에서 돌아오면 바로 최신 내용으로 맞춤
+ document.addEventListener('visibilitychange', () => { if (!document.hidden) syncTick(true); });
+ window.addEventListener('pageshow', (e) => { if (e.persisted) syncTick(true); });
+ window.addEventListener('online', () => syncTick(true));
+
+
+
+
+
+ function updateSyncBadge(status = 'idle', customText = '') {
+ const pill = document.getElementById('syncStatusPill');
+ const info = document.getElementById('lastSyncInfo');
+ if (!pill) return;
+
+ if (!hasCloudConnection()) {
+ pill.className = 'sync-pill';
+ pill.textContent = '⚪ 로컬 전용';
+ if (info) info.textContent = '연동된 URL 없음 (로컬 저장 모드)';
+ return;
+ }
+
+ if (status === 'syncing') {
+ pill.className = 'sync-pill syncing';
+ pill.textContent = '🔄 동기화 중...';
+ } else if (status === 'error') {
+ pill.className = 'sync-pill error';
+ pill.textContent = '🔴 시트 오류';
+ if (info && customText) info.textContent = customText;
+ } else {
+ pill.className = 'sync-pill connected';
+ pill.textContent = '🟢 시트 연동됨';
+ if (info) {
+ const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+ info.textContent = customText || `구글 시트 실시간 연동 완료 (${nowStr})`;
+ }
+ }
+ }
+
+
+ function switchTab(tabName) {
+ try {
+ const idx = TAB_ORDER.indexOf(tabName);
+ if (idx === -1) return;
+ currentTabIndex = idx;
+
+ TAB_ORDER.forEach((t, i) => {
+ const btn = document.getElementById(`tabBtn-${t}`);
+ const panel = document.getElementById(`panel-${t}`);
+ if (!btn || !panel) return;
+ btn.className = 'tab-btn';
+ if (i === idx) {
+ panel.classList.remove('inactive');
+ } else {
+ panel.classList.add('inactive');
+ }
+ });
+
+ const activeBtn = document.getElementById(`tabBtn-${tabName}`);
+ if (activeBtn) {
+ if (tabName === 'inventory') activeBtn.classList.add('active-inv');
+ if (tabName === 'sell') activeBtn.classList.add('active-sell');
+ if (tabName === 'settlement') activeBtn.classList.add('active-settle');
+ }
+
+ const track = document.getElementById('swipeTrack');
+ if (track) {
+ track.classList.remove('dragging');
+ track.style.transform = `translate3d(-${idx * 33.333333}%, 0, 0)`;
+ }
+
+ if (tabName === 'sell') {
+ renderSaleLotOptions();
+ updateSalePreview();
+ } else if (tabName === 'settlement') {
+ renderSettlementTab();
+ } else if (tabName === 'inventory') {
+ renderInventoryList();
+ }
+ } catch (e) {}
+ }
+
+ function bindTabButtons() {
+ document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+ btn.addEventListener('click', function (e) {
+ e.preventDefault();
+ const targetTab = this.getAttribute('data-tab');
+ if (targetTab) switchTab(targetTab);
+ });
+ });
+ }
+
+ function initSwipeNavigation() {
+ const viewport = document.getElementById('swipeViewport');
+ const track = document.getElementById('swipeTrack');
+ if (!viewport || !track) return;
+
+ let startX = 0;
+ let startY = 0;
+ let deltaX = 0;
+ let isDragging = false;
+ let isHorizontal = null;
+
+ viewport.addEventListener('touchstart', (e) => {
+ if (e.touches.length !== 1) return;
+ const tag = (e.target.tagName || '').toLowerCase();
+ if (['input', 'select', 'textarea', 'button', 'label'].includes(tag) || e.target.closest('button')) return;
+
+ startX = e.touches[0].clientX;
+ startY = e.touches[0].clientY;
+ deltaX = 0;
+ isDragging = true;
+ isHorizontal = null;
+
+ TAB_ORDER.forEach((t, i) => {
+ const p = document.getElementById(`panel-${t}`);
+ if (p && Math.abs(i - currentTabIndex) <= 1) {
+ p.classList.remove('inactive');
+ }
+ });
+ }, { passive: true });
+
+ viewport.addEventListener('touchmove', (e) => {
+ if (!isDragging || e.touches.length !== 1) return;
+ const dx = e.touches[0].clientX - startX;
+ const dy = e.touches[0].clientY - startY;
+
+ if (isHorizontal === null) {
+ if (Math.abs(dx) > 12 || Math.abs(dy) > 12) {
+ isHorizontal = Math.abs(dx) > Math.abs(dy) * 1.3;
+ if (isHorizontal) {
+ track.classList.add('dragging');
+ }
+ }
+ }
+
+ if (!isHorizontal) return;
+ deltaX = dx;
+
+ let effectiveDx = dx;
+ if ((currentTabIndex === 0 && dx > 0) || (currentTabIndex === TAB_ORDER.length - 1 && dx < 0)) {
+ effectiveDx = dx * 0.28;
+ }
+
+ const viewportWidth = viewport.offsetWidth || window.innerWidth;
+ const basePct = -(currentTabIndex * 33.333333);
+ const movePct = (effectiveDx / viewportWidth) * 33.333333;
+ track.style.transform = `translate3d(${basePct + movePct}%, 0, 0)`;
+ }, { passive: true });
+
+ const finishSwipe = () => {
+ if (!isDragging) return;
+ isDragging = false;
+ track.classList.remove('dragging');
+
+ if (isHorizontal) {
+ const threshold = Math.min((viewport.offsetWidth || 360) * 0.2, 85);
+ if (deltaX < -threshold && currentTabIndex < TAB_ORDER.length - 1) {
+ switchTab(TAB_ORDER[currentTabIndex + 1]);
+ return;
+ } else if (deltaX > threshold && currentTabIndex > 0) {
+ switchTab(TAB_ORDER[currentTabIndex - 1]);
+ return;
+ }
+ }
+ switchTab(TAB_ORDER[currentTabIndex]);
+ };
+
+ viewport.addEventListener('touchend', finishSwipe, { passive: true });
+ viewport.addEventListener('touchcancel', finishSwipe, { passive: true });
+ }
+
+ function calcSaleMetrics(s) {
+ const qty = Number(s.qty) || 0;
+ const rev = (Number(s.salePrice) || 0) * qty;
+ const itemCost = (Number(s.unitCost) || 0) * qty;
+ const extraFee = (Number(s.shippingFee) || 0) + (Number(s.platformFee) || 0);
+ const totalOutlay = itemCost + extraFee;
+ const profit = rev - totalOutlay;
+ const margin = rev > 0 ? (profit / rev) * 100 : 0;
+ return { qty, rev, itemCost, extraFee, totalOutlay, profit, margin };
+ }
+
+ function onMonthChange(ym) {
+ if (!ym) return;
+ state.selectedMonth = ym;
+ renderDashboard();
+ renderSettlementTab();
+ }
+
+ function changeMonth(delta) {
+ const parts = (state.selectedMonth || getTodayYM()).split('-').map(Number);
+ const y = parts[0] || new Date().getFullYear();
+ const m = parts[1] || (new Date().getMonth() + 1);
+ const d = new Date(y, m - 1 + delta, 1);
+ const nextYM = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+ const picker = document.getElementById('monthPicker');
+ if (picker) picker.value = nextYM;
+ onMonthChange(nextYM);
+ }
+
+ function renderDashboard() {
+ try {
+ const ym = state.selectedMonth || getTodayYM();
+ const [y, m] = ym.split('-');
+ const lblEl = document.getElementById('lblMonthTitle');
+ if (lblEl && y && m) lblEl.textContent = `${y}년 ${Number(m)}월 매출액`;
+
+ const monthSales = state.sales.filter(s => (s.date || '').startsWith(ym));
+ let totalSales = 0;
+ let totalItemCost = 0;
+ let totalExtraFee = 0;
+
+ monthSales.forEach(s => {
+ const mObj = calcSaleMetrics(s);
+ totalSales += mObj.rev;
+ totalItemCost += mObj.itemCost;
+ totalExtraFee += mObj.extraFee;
+ });
+
+ const totalOutlay = totalItemCost + totalExtraFee;
+ const totalProfit = totalSales - totalOutlay;
+ const marginRate = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
+
+ document.getElementById('dashSales').textContent = formatKRW(totalSales);
+ document.getElementById('dashSalesCount').textContent = `판매 ${monthSales.length}건`;
+ document.getElementById('dashCost').textContent = formatKRW(totalOutlay);
+ document.getElementById('dashCostSub').textContent = `원가 ${formatNum(totalItemCost)} + 부대 ${formatNum(totalExtraFee)}`;
+
+ const profitEl = document.getElementById('dashProfit');
+ profitEl.textContent = (totalProfit > 0 ? '+' : '') + formatKRW(totalProfit);
+ profitEl.className = 'stat-value ' + (totalProfit > 0 ? 'text-profit' : (totalProfit < 0 ? 'text-loss' : ''));
+
+ const marginEl = document.getElementById('dashMargin');
+ marginEl.textContent = `${marginRate.toFixed(1)}%`;
+ marginEl.className = 'stat-value ' + (marginRate < 0 ? 'text-loss' : 'text-indigo');
+
+ let totalStockVal = 0;
+ let totalRemainQty = 0;
+ let activeSpecies = 0;
+
+ state.lots.forEach(l => {
+ const rem = Number(l.remainQty) || 0;
+ if (rem > 0) {
+ activeSpecies += 1;
+ totalRemainQty += rem;
+ totalStockVal += rem * (Number(l.unitCost) || 0);
+ }
+ });
+
+ document.getElementById('dashStockValue').textContent = formatKRW(totalStockVal);
+ document.getElementById('dashStockCount').textContent = `총 남은 개수: ${formatNum(totalRemainQty)}개 (${activeSpecies}종)`;
+ document.getElementById('tabStockBadge').textContent = formatNum(totalRemainQty);
+ } catch (e) {}
+ }
+
+ function updatePurchaseCalc() {
+ try {
+ const cost = parseNum(document.getElementById('purCost').value);
+ const qty = parseInt(document.getElementById('purQty').value, 10) || 0;
+ document.getElementById('purTotalText').textContent = formatKRW(cost * qty);
+ } catch (e) {}
+ }
+
+ let lastSubmitTime = 0;
+ function submitPurchase(e) {
+ if (e && typeof e.preventDefault === 'function') e.preventDefault();
+ if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+ if (Date.now() - lastSubmitTime < 450) return;
+ lastSubmitTime = Date.now();
+
+ if (document.activeElement && typeof document.activeElement.blur === 'function') {
+ document.activeElement.blur();
+ }
+
+ markLocalEdit();
+ try {
+ const dateInput = document.getElementById('purDate');
+ const nameInput = document.getElementById('purName');
+ const memoInput = document.getElementById('purMemo');
+ const costInput = document.getElementById('purCost');
+ const qtyInput = document.getElementById('purQty');
+
+ const date = (dateInput && dateInput.value ? dateInput.value : getTodayStr()).trim();
+ const name = (nameInput && nameInput.value ? nameInput.value : '').trim();
+ const memo = (memoInput && memoInput.value ? memoInput.value : '').trim();
+ const unitCost = parseNum(costInput ? costInput.value : 0);
+ const qty = parseInt(qtyInput ? qtyInput.value : '1', 10);
+
+ if (!name) {
+ showToast('품목명을 입력해주세요.', 'error');
+ return;
+ }
+ if (isNaN(qty) || qty < 1) {
+ showToast('매입 수량을 1개 이상 입력해주세요.', 'error');
+ return;
+ }
+
+ const newLot = {
+ id: 'lot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+ date: date || getTodayStr(),
+ name,
+ memo,
+ unitCost: unitCost >= 0 ? unitCost : 0,
+ initialQty: qty,
+ remainQty: qty
+ };
+
+ state.lots.unshift(newLot);
+
+ if (date && date.length >= 7) {
+ const purYM = date.slice(0, 7);
+ state.selectedMonth = purYM;
+ const mp = document.getElementById('monthPicker');
+ if (mp) mp.value = purYM;
+ }
+
+ saveData(true);
+
+ if (nameInput) nameInput.value = '';
+ if (memoInput) memoInput.value = '';
+ if (costInput) costInput.value = '';
+ if (qtyInput) qtyInput.value = '1';
+ updatePurchaseCalc();
+
+ renderAll();
+ showToast(`'${name}' ${qty}개 재고 입고 등록 완료!`);
+ } catch (err) {
+ showToast('등록 중 오류: ' + (err && err.message ? err.message : '다시 시도해주세요.'), 'error');
+ }
+ }
+
+ function adjustLotQty(lotId, delta) {
+ const lot = state.lots.find(l => l.id === lotId);
+ if (!lot) return;
+ const nextRemain = Math.max(0, (Number(lot.remainQty) || 0) + delta);
+ if (nextRemain === lot.remainQty) return;
+ lot.remainQty = nextRemain;
+ if (nextRemain > (Number(lot.initialQty) || 0)) {
+ lot.initialQty = nextRemain;
+ }
+ saveData(true);
+ renderAll();
+ showToast(`'${lot.name}' 남은 수량: ${nextRemain}개`);
+ }
+
+ function openEditLotModal(lotId) {
+ const lot = state.lots.find(l => l.id === lotId);
+ if (!lot) return;
+ document.getElementById('editLotId').value = lot.id;
+ document.getElementById('editLotName').value = lot.name;
+ document.getElementById('editLotMemo').value = lot.memo || '';
+ document.getElementById('editLotCost').value = formatNum(lot.unitCost);
+ document.getElementById('editLotRemain').value = lot.remainQty;
+ document.getElementById('editLotModal').classList.add('open');
+ }
+
+ function closeEditLotModal() {
+ document.getElementById('editLotModal').classList.remove('open');
+ }
+
+ function saveEditedLot() {
+ const lotId = document.getElementById('editLotId').value;
+ const lot = state.lots.find(l => l.id === lotId);
+ if (!lot) return;
+
+ const name = document.getElementById('editLotName').value.trim();
+ const memo = document.getElementById('editLotMemo').value.trim();
+ const unitCost = parseNum(document.getElementById('editLotCost').value);
+ const remainQty = Math.max(0, parseInt(document.getElementById('editLotRemain').value, 10) || 0);
+
+ if (!name) {
+ showToast('품목명을 입력해주세요.', 'error');
+ return;
+ }
+
+ lot.name = name;
+ lot.memo = memo;
+ lot.unitCost = unitCost;
+ lot.remainQty = remainQty;
+ if (remainQty > (Number(lot.initialQty) || 0)) {
+ lot.initialQty = remainQty;
+ }
+
+ saveData(true);
+ renderAll();
+ closeEditLotModal();
+ showToast(`'${name}' 재고 정보가 수정되었습니다.`);
+ }
+
+ function renderInventoryList() {
+ try {
+ const container = document.getElementById('inventoryList');
+ if (!container) return;
+ const searchEl = document.getElementById('invSearch');
+ const hideSoldEl = document.getElementById('hideSoldOut');
+ const keyword = (searchEl ? searchEl.value : '').trim().toLowerCase();
+ const hideSoldOut = Boolean(hideSoldEl && hideSoldEl.checked);
+
+ const filtered = state.lots.filter(l => {
+ const rem = Number(l.remainQty) || 0;
+ if (hideSoldOut && rem <= 0) return false;
+ if (keyword) {
+ const text = `${l.name} ${l.memo || ''}`.toLowerCase();
+ if (!text.includes(keyword)) return false;
+ }
+ return true;
+ });
+
+ if (filtered.length === 0) {
+ container.innerHTML = `<div class="empty-state">표시할 매입 재고 내역이 없습니다.<br>위 입력창에서 매입 물건을 먼저 등록해보세요.</div>`;
+ return;
+ }
+
+ container.innerHTML = filtered.map(l => {
+ const rem = Number(l.remainQty) || 0;
+ const init = Number(l.initialQty) || 0;
+ const cost = Number(l.unitCost) || 0;
+ const remainVal = rem * cost;
+ const isSoldOut = rem <= 0;
+
+ return `
+ <div class="item-card ${isSoldOut ? 'sold-out' : ''}">
+ <div class="item-card-top">
+ <div class="badge-group">
+ <span class="badge ${isSoldOut ? 'badge-gray' : 'badge-green'}">${isSoldOut ? '품절' : '보유중'}</span>
+ <span class="date-text">${esc(l.date)}</span>
+ </div>
+ <div class="card-actions">
+ <div class="qty-stepper" title="남은 수량 빠른 조절">
+ <button type="button" class="btn-step" onclick="adjustLotQty('${esc(l.id)}', -1)">-</button>
+ <button type="button" class="btn-step" onclick="adjustLotQty('${esc(l.id)}', 1)">+</button>
+ </div>
+ <button type="button" class="btn-mini-edit" onclick="openEditLotModal('${esc(l.id)}')">수정</button>
+ ${!isSoldOut ? `<button type="button" class="btn-mini-sell" onclick="goSellLot('${esc(l.id)}')">판매하기</button>` : ''}
+ <button type="button" class="btn-mini-del" onclick="confirmDeleteLot('${esc(l.id)}')">삭제</button>
+ </div>
+ </div>
+
+ <div>
+ <div class="item-name">${esc(l.name)}</div>
+ ${l.memo ? `<div class="item-memo">${esc(l.memo)}</div>` : ''}
+ </div>
+
+ <div class="metrics-box">
+ <div class="metric-col">
+ <span class="metric-lbl">개당 원가</span>
+ <span class="metric-val">${formatKRW(cost)}</span>
+ </div>
+ <div class="metric-col center">
+ <span class="metric-lbl">남은 개수 (잔여/총)</span>
+ <span class="metric-val ${isSoldOut ? '' : 'highlight-qty'}">${formatNum(rem)}개 / ${formatNum(init)}개</span>
+ </div>
+ <div class="metric-col right">
+ <span class="metric-lbl">남은 재고 금액</span>
+ <span class="metric-val">${formatKRW(remainVal)}</span>
+ </div>
+ </div>
+ </div>
+ `;
+ }).join('');
+ } catch (e) {}
+ }
+
+ function goSellLot(lotId) {
+ switchTab('sell');
+ setSaleMode('stock');
+ const sel = document.getElementById('saleLotSelect');
+ if (sel) {
+ sel.value = lotId;
+ onSelectLotForSale();
+ }
+ }
+
+ function confirmDeleteLot(lotId) {
+ const lot = state.lots.find(l => l.id === lotId);
+ if (!lot) return;
+ openConfirm('매입 재고 삭제', `'${lot.name}' (${lot.date} 매입) 항목을 삭제하시겠습니까?`, () => {
+ state.lots = state.lots.filter(l => l.id !== lotId);
+ saveData(true);
+ renderAll();
+ showToast('재고 항목이 삭제되었습니다.');
+ });
+ }
+
+ function setSaleMode(mode) {
+ currentSaleMode = mode;
+ const btnStock = document.getElementById('modeBtnStock');
+ const btnDirect = document.getElementById('modeBtnDirect');
+ const secStock = document.getElementById('stockSaleSection');
+ const secDirect = document.getElementById('directSaleSection');
+ const btnMaxQty = document.getElementById('btnMaxQty');
+ const qtyInput = document.getElementById('saleQty');
+
+ if (mode === 'stock') {
+ btnStock.className = 'mode-card-btn active-stock';
+ btnDirect.className = 'mode-card-btn';
+ secStock.style.display = 'grid';
+ secDirect.style.display = 'none';
+ btnMaxQty.style.display = 'inline';
+ setTradeDeliveryMode(false);
+ onSelectLotForSale();
+ } else {
+ btnStock.className = 'mode-card-btn';
+ btnDirect.className = 'mode-card-btn active-direct';
+ secStock.style.display = 'none';
+ secDirect.style.display = 'grid';
+ btnMaxQty.style.display = 'none';
+ qtyInput.removeAttribute('max');
+ setTradeDeliveryMode(true);
+ updateSalePreview();
+ }
+ }
+
+ function setTradeDeliveryMode(isParcel) {
+ isParcelDelivery = Boolean(isParcel);
+ const box = document.getElementById('shippingBox');
+ const btnDirect = document.getElementById('btnTradeDirect');
+ const btnParcel = document.getElementById('btnTradeParcel');
+ const directFields = document.getElementById('directBuyerFields');
+ const parcelFields = document.getElementById('shippingFields');
+ const badge = document.getElementById('shippingStatusBadge');
+
+ if (isParcelDelivery) {
+ box.classList.add('enabled');
+ btnDirect.className = 'trade-type-btn';
+ btnParcel.className = 'trade-type-btn active-parcel-trade';
+ directFields.classList.remove('open');
+ parcelFields.classList.add('open');
+ badge.textContent = '📮 택배 거래 (배송정보 입력)';
+ badge.style.color = '#2563eb';
+ } else {
+ box.classList.remove('enabled');
+ btnDirect.className = 'trade-type-btn active-direct-trade';
+ btnParcel.className = 'trade-type-btn';
+ directFields.classList.add('open');
+ parcelFields.classList.remove('open');
+ badge.textContent = '🤝 직거래 (구매자만 입력)';
+ badge.style.color = '#059669';
+ }
+ }
+
+ function renderSaleLotOptions() {
+ try {
+ const sel = document.getElementById('saleLotSelect');
+ if (!sel) return;
+ const prevVal = sel.value;
+ const available = state.lots.filter(l => (Number(l.remainQty) || 0) > 0);
+
+ sel.innerHTML = `<option value="">-- 보유 재고 중에서 선택 (${available.length}종) --</option>` +
+ available.map(l => {
+ return `<option value="${esc(l.id)}">${esc(l.name)} (남은 개수: ${l.remainQty}개 / 원가: ${formatKRW(l.unitCost)} / ${esc(l.date)})</option>`;
+ }).join('');
+
+ if (available.some(l => l.id === prevVal)) {
+ sel.value = prevVal;
+ }
+ if (currentSaleMode === 'stock') {
+ onSelectLotForSale();
+ }
+ } catch (e) {}
+ }
+
+ function onSelectLotForSale() {
+ const sel = document.getElementById('saleLotSelect');
+ const box = document.getElementById('selectedLotBox');
+ const qtyInput = document.getElementById('saleQty');
+ if (!sel || !box || !qtyInput) return;
+
+ const lot = state.lots.find(l => l.id === sel.value);
+ if (!lot) {
+ box.classList.remove('show');
+ qtyInput.removeAttribute('max');
+ updateSalePreview();
+ return;
+ }
+
+ box.classList.add('show');
+ document.getElementById('selLotName').textContent = lot.name + (lot.memo ? ` (${lot.memo})` : '');
+ document.getElementById('selLotDate').textContent = `${lot.date} 매입`;
+ document.getElementById('selLotCost').textContent = formatKRW(lot.unitCost);
+ document.getElementById('selLotRemain').textContent = `${formatNum(lot.remainQty)}개`;
+
+ qtyInput.max = lot.remainQty;
+ if (!qtyInput.value || Number(qtyInput.value) > lot.remainQty || Number(qtyInput.value) < 1) {
+ qtyInput.value = 1;
+ }
+ updateSalePreview();
+ }
+
+ function setMaxQty() {
+ if (currentSaleMode !== 'stock') return;
+ const sel = document.getElementById('saleLotSelect');
+ const lot = state.lots.find(l => l.id === sel.value);
+ if (!lot) {
+ showToast('먼저 판매할 재고 품목을 선택하세요.', 'error');
+ return;
+ }
+ document.getElementById('saleQty').value = lot.remainQty;
+ updateSalePreview();
+ }
+
+ function updateSalePreview() {
+ try {
+ const price = parseNum(document.getElementById('salePrice').value);
+ const qty = parseInt(document.getElementById('saleQty').value, 10) || 0;
+ const shippingFee = parseNum(document.getElementById('saleShippingFee').value);
+ const platformFee = parseNum(document.getElementById('salePlatformFee').value);
+
+ let hasValidItem = false;
+ let unitCost = 0;
+
+ if (currentSaleMode === 'stock') {
+ const sel = document.getElementById('saleLotSelect');
+ const lot = state.lots.find(l => l.id === sel.value);
+ if (lot) {
+ hasValidItem = true;
+ unitCost = Number(lot.unitCost) || 0;
+ }
+ } else {
+ hasValidItem = true;
+ unitCost = parseNum(document.getElementById('directUnitCost').value);
+ }
+
+ const totalRev = price * qty;
+ const totalCost = unitCost * qty;
+ const extraCost = shippingFee + platformFee;
+ const totalProfit = totalRev - totalCost - extraCost;
+ const margin = totalRev > 0 ? (totalProfit / totalRev) * 100 : 0;
+
+ document.getElementById('prevRev').textContent = formatKRW(totalRev);
+ document.getElementById('prevCost').textContent = formatKRW(totalCost);
+ document.getElementById('prevExtraCost').textContent = (extraCost > 0 ? '-' : '') + formatKRW(extraCost);
+
+ const resBox = document.getElementById('prevResultBox');
+ const profEl = document.getElementById('prevTotalProfit');
+ const rateEl = document.getElementById('prevMarginRate');
+
+ profEl.textContent = (totalProfit > 0 ? '+' : '') + formatKRW(totalProfit);
+ rateEl.textContent = `${margin.toFixed(1)}%`;
+
+ if (!hasValidItem || price <= 0 || qty <= 0) {
+ resBox.className = 'preview-highlight';
+ profEl.style.color = '#0f172a';
+ rateEl.style.color = '#475569';
+ } else if (totalProfit >= 0) {
+ resBox.className = 'preview-highlight profit';
+ profEl.style.color = '#1d4ed8';
+ rateEl.style.color = '#2563eb';
+ } else {
+ resBox.className = 'preview-highlight loss';
+ profEl.style.color = '#dc2626';
+ rateEl.style.color = '#dc2626';
+ }
+ } catch (e) {}
+ }
+
+ function submitSale(e) {
+ if (e && typeof e.preventDefault === 'function') e.preventDefault();
+ if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+ if (Date.now() - lastSubmitTime < 450) return;
+ lastSubmitTime = Date.now();
+
+ if (document.activeElement && typeof document.activeElement.blur === 'function') {
+ document.activeElement.blur();
+ }
+
+ markLocalEdit();
+ try {
+ const date = (document.getElementById('saleDate').value || getTodayStr()).trim();
+ const salePrice = parseNum(document.getElementById('salePrice').value);
+ const qty = parseInt(document.getElementById('saleQty').value, 10);
+ const shippingFee = parseNum(document.getElementById('saleShippingFee').value);
+ const platformFee = parseNum(document.getElementById('salePlatformFee').value);
+ const memo = document.getElementById('saleMemo').value.trim();
+
+ const isShipping = isParcelDelivery;
+ const buyerName = !isShipping ? document.getElementById('directBuyerName').value.trim() : '';
+ const shipName = isShipping ? document.getElementById('shipName').value.trim() : '';
+ const shipAddress = isShipping ? document.getElementById('shipAddress').value.trim() : '';
+ const shipTracking = isShipping ? document.getElementById('shipTracking').value.trim() : '';
+
+ if (!date) {
+ showToast('판매일을 선택해주세요.', 'error');
+ return;
+ }
+ if (isNaN(qty) || qty < 1) {
+ showToast('판매 수량을 1개 이상 입력해주세요.', 'error');
+ return;
+ }
+ if (salePrice <= 0) {
+ showToast('개당 판매가를 1원 이상 입력해주세요.', 'error');
+ return;
+ }
+
+ let saleRecord = null;
+
+ if (currentSaleMode === 'stock') {
+ const lotId = document.getElementById('saleLotSelect').value;
+ const lot = state.lots.find(l => l.id === lotId);
+ if (!lot) {
+ showToast('판매할 보유 재고 품목을 선택해주세요.', 'error');
+ return;
+ }
+ const remain = Number(lot.remainQty) || 0;
+ if (qty > remain) {
+ showToast(`판매 수량은 남은 개수(${remain}개) 이하로 입력해주세요.`, 'error');
+ return;
+ }
+
+ lot.remainQty = remain - qty;
+
+ saleRecord = {
+ id: 'sale_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+ saleType: 'stock',
+ lotId: lot.id,
+ date,
+ itemName: lot.name,
+ itemMemo: lot.memo || '',
+ unitCost: Number(lot.unitCost) || 0,
+ salePrice,
+ qty,
+ shippingFee,
+ platformFee,
+ memo,
+ isShipping,
+ buyerName,
+ shipName,
+ shipAddress,
+ shipTracking
+ };
+ } else {
+ const directItemName = document.getElementById('directItemName').value.trim();
+ const directUnitCost = parseNum(document.getElementById('directUnitCost').value);
+ const directMemo = document.getElementById('directMemo').value.trim();
+
+ if (!directItemName) {
+ showToast('무재고 발송 품목명을 입력해주세요.', 'error');
+ return;
+ }
+
+ saleRecord = {
+ id: 'sale_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+ saleType: 'direct',
+ lotId: null,
+ date,
+ itemName: directItemName,
+ itemMemo: directMemo,
+ unitCost: directUnitCost,
+ salePrice,
+ qty,
+ shippingFee,
+ platformFee,
+ memo,
+ isShipping,
+ buyerName,
+ shipName,
+ shipAddress,
+ shipTracking
+ };
+ }
+
+ state.sales.unshift(saleRecord);
+
+ const saleYM = date.slice(0, 7);
+ if (saleYM) {
+ state.selectedMonth = saleYM;
+ document.getElementById('monthPicker').value = saleYM;
+ }
+
+ saveData(true);
+
+ document.getElementById('directItemName').value = '';
+ document.getElementById('directUnitCost').value = '';
+ document.getElementById('directMemo').value = '';
+ document.getElementById('salePrice').value = '';
+ document.getElementById('saleQty').value = '1';
+ document.getElementById('saleShippingFee').value = '';
+ document.getElementById('salePlatformFee').value = '';
+ document.getElementById('saleMemo').value = '';
+ document.getElementById('directBuyerName').value = '';
+ document.getElementById('shipName').value = '';
+ document.getElementById('shipAddress').value = '';
+ document.getElementById('shipTracking').value = '';
+
+ const mObj = calcSaleMetrics(saleRecord);
+ renderAll();
+ showToast(`판매 등록 완료! 실질 순이익: ${mObj.profit >= 0 ? '+' : ''}${formatKRW(mObj.profit)}`);
+ } catch (err) {
+ showToast('판매 등록 중 오류: ' + (err && err.message ? err.message : '다시 시도해주세요.'), 'error');
+ }
+ }
+
+ function getMonthlyData() {
+ const map = new Map();
+ state.sales.forEach(s => {
+ const ym = (s.date || '').slice(0, 7) || '미분류';
+ if (!map.has(ym)) {
+ map.set(ym, { ym, count: 0, qty: 0, rev: 0, outlay: 0, profit: 0 });
+ }
+ const row = map.get(ym);
+ const mObj = calcSaleMetrics(s);
+ row.count += 1;
+ row.qty += mObj.qty;
+ row.rev += mObj.rev;
+ row.outlay += mObj.totalOutlay;
+ row.profit += mObj.profit;
+ });
+ return Array.from(map.values()).sort((a, b) => b.ym.localeCompare(a.ym));
+ }
+
+ function switchStatSubTab(subKey) {
+ currentStatSubTab = subKey;
+ ['monthly', 'item', 'channel'].forEach(k => {
+ const btn = document.getElementById(`statTab-${k}`);
+ if (btn) btn.className = 'sub-pill-btn' + (k === subKey ? ' active' : '');
+ });
+ renderStatSubContent();
+ }
+
+ function renderStatSubContent() {
+ const container = document.getElementById('statSubContent');
+ if (!container) return;
+
+ if (state.sales.length === 0) {
+ container.innerHTML = `<div class="empty-state">등록된 판매 내역이 없어 통계를 표시할 수 없습니다.</div>`;
+ return;
+ }
+
+ if (currentStatSubTab === 'monthly') {
+ const rows = getMonthlyData();
+ container.innerHTML = rows.map(r => {
+ const margin = r.rev > 0 ? (r.profit / r.rev) * 100 : 0;
+ const isSel = r.ym === state.selectedMonth;
+ const pColor = r.profit > 0 ? 'text-profit' : (r.profit < 0 ? 'text-loss' : '');
+ return `
+ <div class="item-card" onclick="pickMonth('${r.ym}')" style="cursor:pointer; ${isSel ? 'border-color:#2563eb; background:#eff6ff;' : ''}">
+ <div class="item-card-top">
+ <div class="badge-group">
+ <strong style="font-size:15px;">${r.ym}</strong>
+ ${isSel ? '<span class="badge badge-blue">선택됨</span>' : ''}
+ </div>
+ <span class="date-text">판매 ${r.count}건 · ${formatNum(r.qty)}개 (지출 ${formatKRW(r.outlay)})</span>
+ </div>
+ <div class="metrics-box">
+ <div class="metric-col">
+ <span class="metric-lbl">총 매출액</span>
+ <span class="metric-val">${formatKRW(r.rev)}</span>
+ </div>
+ <div class="metric-col center">
+ <span class="metric-lbl">실질 순이익</span>
+ <span class="metric-val ${pColor}">${r.profit > 0 ? '+' : ''}${formatKRW(r.profit)}</span>
+ </div>
+ <div class="metric-col right">
+ <span class="metric-lbl">순이익률</span>
+ <span class="metric-val ${margin < 0 ? 'text-loss' : 'text-indigo'}">${margin.toFixed(1)}%</span>
+ </div>
+ </div>
+ </div>
+ `;
+ }).join('');
+ } else if (currentStatSubTab === 'item') {
+ const map = new Map();
+ state.sales.forEach(s => {
+ const key = (s.itemName || '미지정 품목').trim();
+ if (!map.has(key)) {
+ map.set(key, { name: key, count: 0, qty: 0, rev: 0, profit: 0 });
+ }
+ const row = map.get(key);
+ const mObj = calcSaleMetrics(s);
+ row.count += 1;
+ row.qty += mObj.qty;
+ row.rev += mObj.rev;
+ row.profit += mObj.profit;
+ });
+ const items = Array.from(map.values()).sort((a, b) => b.profit - a.profit);
+ container.innerHTML = items.map((it, idx) => {
+ const margin = it.rev > 0 ? (it.profit / it.rev) * 100 : 0;
+ const pColor = it.profit > 0 ? 'text-profit' : (it.profit < 0 ? 'text-loss' : '');
+ return `
+ <div class="item-card" onclick="filterSalesByKeyword('${esc(it.name)}')" style="cursor:pointer;">
+ <div class="item-card-top">
+ <div class="badge-group">
+ <span class="badge ${idx === 0 ? 'badge-amber' : 'badge-gray'}">${idx + 1}위</span>
+ <strong style="font-size:14px;">${esc(it.name)}</strong>
+ </div>
+ <span class="date-text">${it.count}건 · 총 ${formatNum(it.qty)}개 판매</span>
+ </div>
+ <div class="metrics-box">
+ <div class="metric-col">
+ <span class="metric-lbl">누적 매출</span>
+ <span class="metric-val">${formatKRW(it.rev)}</span>
+ </div>
+ <div class="metric-col center">
+ <span class="metric-lbl">누적 순이익</span>
+ <span class="metric-val ${pColor}">${it.profit > 0 ? '+' : ''}${formatKRW(it.profit)}</span>
+ </div>
+ <div class="metric-col right">
+ <span class="metric-lbl">평균 이익률</span>
+ <span class="metric-val ${margin < 0 ? 'text-loss' : 'text-indigo'}">${margin.toFixed(1)}%</span>
+ </div>
+ </div>
+ </div>
+ `;
+ }).join('');
+ } else {
+ const groups = [
+ { key: 'parcel', label: '📮 택배 거래 전체', count: 0, qty: 0, rev: 0, profit: 0 },
+ { key: 'direct', label: '🤝 직거래 전체', count: 0, qty: 0, rev: 0, profit: 0 }
+ ];
+ state.sales.forEach(s => {
+ const isParcel = Boolean(s.isShipping || s.shipName || s.shipAddress || s.shipTracking);
+ const g = isParcel ? groups[0] : groups[1];
+ const mObj = calcSaleMetrics(s);
+ g.count += 1;
+ g.qty += mObj.qty;
+ g.rev += mObj.rev;
+ g.profit += mObj.profit;
+ });
+ container.innerHTML = groups.map(g => {
+ const margin = g.rev > 0 ? (g.profit / g.rev) * 100 : 0;
+ const pColor = g.profit > 0 ? 'text-profit' : (g.profit < 0 ? 'text-loss' : '');
+ return `
+ <div class="item-card">
+ <div class="item-card-top">
+ <strong style="font-size:15px;">${g.label}</strong>
+ <span class="date-text">${g.count}건 · ${formatNum(g.qty)}개</span>
+ </div>
+ <div class="metrics-box">
+ <div class="metric-col">
+ <span class="metric-lbl">총 매출액</span>
+ <span class="metric-val">${formatKRW(g.rev)}</span>
+ </div>
+ <div class="metric-col center">
+ <span class="metric-lbl">실질 순이익</span>
+ <span class="metric-val ${pColor}">${g.profit > 0 ? '+' : ''}${formatKRW(g.profit)}</span>
+ </div>
+ <div class="metric-col right">
+ <span class="metric-lbl">평균 이익률</span>
+ <span class="metric-val ${margin < 0 ? 'text-loss' : 'text-indigo'}">${margin.toFixed(1)}%</span>
+ </div>
+ </div>
+ </div>
+ `;
+ }).join('');
+ }
+ }
+
+ function filterSalesByKeyword(name) {
+ document.getElementById('salesFilterMode').value = 'all';
+ document.getElementById('salesSearch').value = name;
+ renderSalesList();
+ showToast(`'${name}' 판매 내역만 필터링했습니다.`);
+ }
+
+ function renderSettlementTab() {
+ try {
+ const rows = getMonthlyData();
+ const chartEl = document.getElementById('monthlyChart');
+ if (!chartEl) return;
+
+ if (rows.length === 0) {
+ chartEl.innerHTML = `<div class="empty-state" style="width:100%;">아직 판매 정산 내역이 없습니다.</div>`;
+ renderStatSubContent();
+ renderSalesList();
+ return;
+ }
+
+ const chartRows = rows.slice(0, 6).reverse();
+ const maxVal = Math.max(...chartRows.map(r => Math.max(r.rev, Math.abs(r.profit))), 1);
+
+ chartEl.innerHTML = chartRows.map(r => {
+ const hRev = Math.max(Math.round((r.rev / maxVal) * 105), 4);
+ const hProf = Math.max(Math.round((Math.max(r.profit, 0) / maxVal) * 105), r.profit > 0 ? 4 : 0);
+ const isSel = r.ym === state.selectedMonth;
+ return `
+ <div class="chart-col" onclick="pickMonth('${r.ym}')">
+ <div class="chart-bars">
+ <div class="bar-rev" style="height:${hRev}px;"></div>
+ <div class="bar-prof ${r.profit < 0 ? 'neg' : ''}" style="height:${hProf}px;"></div>
+ </div>
+ <div class="chart-label ${isSel ? 'selected' : ''}">${r.ym.slice(2)}</div>
+ </div>
+ `;
+ }).join('');
+
+ renderStatSubContent();
+ renderSalesList();
+ } catch (e) {}
+ }
+
+ function pickMonth(ym) {
+ state.selectedMonth = ym;
+ document.getElementById('monthPicker').value = ym;
+ document.getElementById('salesFilterMode').value = 'selected';
+ renderDashboard();
+ renderSettlementTab();
+ }
+
+ function onToggleMissingTrack() {
+ const checked = document.getElementById('filterMissingTracking').checked;
+ const label = document.getElementById('missingTrackLabel');
+ if (checked) {
+ label.classList.add('active-filter');
+ document.getElementById('salesFilterMode').value = 'all';
+ } else {
+ label.classList.remove('active-filter');
+ }
+ renderSalesList();
+ }
+
+ function openEditTrackModal(saleId) {
+ const sale = state.sales.find(s => s.id === saleId);
+ if (!sale) return;
+ document.getElementById('editTrackSaleId').value = sale.id;
+ document.getElementById('editTrackTargetInfo').innerHTML = `
+ <strong>${esc(sale.itemName)}</strong> (${sale.qty}개 · ${esc(sale.date)})<br>
+ 수령인: ${esc(sale.shipName || '미입력')} ${sale.shipAddress ? '· ' + esc(sale.shipAddress) : ''}
+ `;
+ document.getElementById('editTrackInput').value = sale.shipTracking || '';
+ document.getElementById('editTrackModal').classList.add('open');
+ }
+
+ function closeEditTrackModal() {
+ document.getElementById('editTrackModal').classList.remove('open');
+ }
+
+ function saveEditedTracking() {
+ const saleId = document.getElementById('editTrackSaleId').value;
+ const sale = state.sales.find(s => s.id === saleId);
+ if (!sale) return;
+ sale.shipTracking = document.getElementById('editTrackInput').value.trim();
+ sale.isShipping = true;
+ saveData(true);
+ renderAll();
+ closeEditTrackModal();
+ showToast(sale.shipTracking ? '송장번호가 등록되었습니다!' : '송장번호가 비워졌습니다.');
+ }
+
+ function renderSalesList() {
+ const container = document.getElementById('salesHistoryList');
+ if (!container) return;
+ const mode = document.getElementById('salesFilterMode').value;
+ const q = document.getElementById('salesSearch').value.trim().toLowerCase();
+ const onlyMissingTrack = document.getElementById('filterMissingTracking').checked;
+
+ const missingTotal = state.sales.filter(s => {
+ const isParcel = Boolean(s.isShipping || s.shipName || s.shipAddress || s.shipTracking);
+ return isParcel && !(s.shipTracking || '').trim();
+ }).length;
+ document.getElementById('missingTrackCount').textContent = missingTotal;
+
+ document.getElementById('salesMonthLabel').textContent = onlyMissingTrack
+ ? '송장 미입력 전체'
+ : (mode === 'selected' ? state.selectedMonth : '전체 기간');
+
+ const filtered = state.sales.filter(s => {
+ const isParcel = Boolean(s.isShipping || s.shipName || s.shipAddress || s.shipTracking);
+ if (onlyMissingTrack) {
+ if (!isParcel || (s.shipTracking || '').trim()) return false;
+ } else if (mode === 'selected' && !(s.date || '').startsWith(state.selectedMonth)) {
+ return false;
+ }
+
+ if (q) {
+ const hay = [s.itemName, s.itemMemo, s.memo, s.buyerName, s.shipName, s.shipAddress, s.shipTracking]
+ .filter(Boolean).join(' ').toLowerCase();
+ return hay.includes(q);
+ }
+ return true;
+ });
+
+ if (filtered.length === 0) {
+ container.innerHTML = `<div class="empty-state">조건에 맞는 판매 내역이 없습니다.</div>`;
+ return;
+ }
+
+ container.innerHTML = filtered.map(s => {
+ const mObj = calcSaleMetrics(s);
+ const pColor = mObj.profit > 0 ? 'text-profit' : (mObj.profit < 0 ? 'text-loss' : '');
+
+ const isDirect = s.saleType === 'direct' || !s.lotId;
+ const typeBadge = isDirect
+ ? `<span class="badge badge-amber">무재고·직발송</span>`
+ : `<span class="badge badge-blue">보유재고 판매</span>`;
+
+ const hasDelivery = Boolean(s.isShipping || s.shipName || s.shipAddress || s.shipTracking);
+ const hasTracking = Boolean((s.shipTracking || '').trim());
+ const tradeBadge = hasDelivery
+ ? (hasTracking ? `<span class="badge badge-blue">📮 택배거래</span>` : `<span class="badge badge-red">📮 송장미입력</span>`)
+ : `<span class="badge badge-green">🤝 직거래</span>`;
+
+ const memoLine = [s.itemMemo, s.memo].filter(Boolean).join(' · ');
+
+ return `
+ <div class="item-card">
+ <div class="item-card-top">
+ <div class="badge-group">
+ ${typeBadge}
+ ${tradeBadge}
+ <span class="date-text">${esc(s.date)}</span>
+ <span class="badge badge-gray">${formatNum(mObj.qty)}개</span>
+ </div>
+ <div class="card-actions">
+ ${hasDelivery ? `<button type="button" class="btn-mini-edit" onclick="openEditTrackModal('${esc(s.id)}')">${hasTracking ? '송장수정' : '송장입력'}</button>` : ''}
+ <button type="button" class="btn-mini-del" onclick="confirmDeleteSale('${esc(s.id)}')">취소/삭제</button>
+ </div>
+ </div>
+
+ <div>
+ <div class="item-name">${esc(s.itemName)}</div>
+ ${memoLine ? `<div class="item-memo">${esc(memoLine)}</div>` : ''}
+ </div>
+
+ <div class="metrics-box">
+ <div class="metric-col">
+ <span class="metric-lbl">매출액</span>
+ <span class="metric-val">${formatKRW(mObj.rev)}</span>
+ </div>
+ <div class="metric-col center">
+ <span class="metric-lbl">실질 순이익</span>
+ <span class="metric-val ${pColor}">${mObj.profit > 0 ? '+' : ''}${formatKRW(mObj.profit)}</span>
+ </div>
+ <div class="metric-col right">
+ <span class="metric-lbl">순이익률</span>
+ <span class="metric-val ${mObj.margin < 0 ? 'text-loss' : 'text-indigo'}">${mObj.margin.toFixed(1)}%</span>
+ </div>
+ </div>
+
+ <div class="cost-breakdown">
+ <span>원가: ${formatKRW(mObj.itemCost)}</span>
+ ${Number(s.shippingFee) > 0 ? `<span>· 택배비: -${formatKRW(s.shippingFee)}</span>` : ''}
+ ${Number(s.platformFee) > 0 ? `<span>· 수수료: -${formatKRW(s.platformFee)}</span>` : ''}
+ </div>
+
+ ${!hasDelivery && s.buyerName ? `
+ <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:9px; padding:8px 11px; font-size:12px; font-weight:800; color:#065f46; display:flex; align-items:center; gap:6px;">
+ <span>🤝 구매자: ${esc(s.buyerName)}</span>
+ </div>
+ ` : ''}
+
+ ${hasDelivery ? `
+ <div class="delivery-info-card ${hasTracking ? '' : 'missing-track'}">
+ <div class="delivery-row-top">
+ <span class="delivery-recipient">📮 수령인: ${esc(s.shipName || '미입력')}</span>
+ </div>
+ ${s.shipAddress ? `<div class="delivery-addr">📍 ${esc(s.shipAddress)}</div>` : ''}
+ ${hasTracking ? `
+ <div class="tracking-bar">
+ <span class="tracking-num">🚚 ${esc(s.shipTracking)}</span>
+ <button type="button" class="btn-copy-track" onclick="copyTracking('${esc(s.shipTracking)}')">송장복사</button>
+ </div>
+ ` : `
+ <div class="tracking-bar" style="border-color:#fde68a;">
+ <span class="tracking-num" style="color:#b45309;">⚠️ 송장번호가 아직 등록되지 않았습니다</span>
+ <button type="button" class="btn-copy-track amber" onclick="openEditTrackModal('${esc(s.id)}')">지금 입력</button>
+ </div>
+ `}
+ </div>
+ ` : ''}
+ </div>
+ `;
+ }).join('');
+ }
+
+ function copyTracking(trackNum) {
+ copyTextToClipboard(trackNum, `송장번호가 복사되었습니다: ${trackNum}`);
+ }
+
+ function confirmDeleteSale(saleId) {
+ const sale = state.sales.find(s => s.id === saleId);
+ if (!sale) return;
+
+ const isStockSale = sale.saleType === 'stock' && sale.lotId;
+ const msg = isStockSale
+ ? `'${sale.itemName}' (${sale.qty}개) 보유재고 판매 내역을 삭제하시겠습니까? 차감되었던 재고 ${sale.qty}개가 자동으로 복구됩니다.`
+ : `'${sale.itemName}' (${sale.qty}개) 무재고·직발송 판매 내역을 삭제하시겠습니까?`;
+
+ openConfirm('판매 내역 삭제', msg, () => {
+ if (isStockSale) {
+ const lot = state.lots.find(l => l.id === sale.lotId);
+ if (lot) {
+ lot.remainQty = (Number(lot.remainQty) || 0) + (Number(sale.qty) || 0);
+ if (lot.remainQty > lot.initialQty) lot.initialQty = lot.remainQty;
+ }
+ }
+ state.sales = state.sales.filter(s => s.id !== saleId);
+ saveData(true);
+ renderAll();
+ showToast(isStockSale ? '판매가 취소되고 재고가 복구되었습니다.' : '판매 내역이 삭제되었습니다.');
+ });
+ }
+
+ function openBackupModal() {
+ if (!isGasHosted()) {
+ document.getElementById('sheetUrlInput').value = state.sheetUrl || '';
+ const keyEl = document.getElementById('apiKeyInput');
+ if (keyEl) keyEl.value = state.apiKey || '';
+ }
+ document.getElementById('backupModal').classList.add('open');
+ }
+
+ function closeBackupModal() {
+ document.getElementById('backupModal').classList.remove('open');
+ }
+
+ function copyBackupCode() {
+ const payload = JSON.stringify({
+ v: 4,
+ updatedAt: state.updatedAt || Date.now(),
+ lots: state.lots,
+ sales: state.sales
+ });
+
+ const temp = document.createElement('textarea');
+ temp.value = payload;
+ document.body.appendChild(temp);
+ temp.select();
+ try {
+ document.execCommand('copy');
+ showToast('백업 코드가 클립보드에 복사되었습니다!');
+ } catch (err) {
+ document.getElementById('restoreCodeArea').value = payload;
+ showToast('아래 입력창에 백업 코드를 표시했습니다. 전체 선택 후 복사하세요.', 'error');
+ }
+ document.body.removeChild(temp);
+ }
+
+ function restoreFromCode() {
+ const raw = document.getElementById('restoreCodeArea').value.trim();
+ if (!raw) {
+ showToast('복원할 백업 코드를 먼저 붙여넣으세요.', 'error');
+ return;
+ }
+ try {
+ const parsed = JSON.parse(raw);
+ if (!Array.isArray(parsed.lots) || !Array.isArray(parsed.sales)) {
+ throw new Error('형식 오류');
+ }
+ const norm = normalizeLoadedData(parsed);
+ state.lots = norm.lots;
+ state.sales = norm.sales;
+ saveData(true);
+ renderAll();
+ document.getElementById('restoreCodeArea').value = '';
+ closeBackupModal();
+ showToast(`복원 완료! (재고 ${state.lots.length}건, 판매 ${state.sales.length}건)`);
+ } catch (e) {
+ showToast('올바른 백업 코드가 아닙니다. 다시 확인해주세요.', 'error');
+ }
+ }
+
+ function triggerDownload(content, filename, type) {
+ const blob = new Blob([content], { type });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = filename;
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ URL.revokeObjectURL(url);
+ }
+
+ function exportCSV(kind) {
+ const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+ if (kind === 'inventory') {
+ const head = ['매입일', '품목명', '메모', '개당원가', '총입고수량', '남은개수', '남은재고금액'];
+ const rows = state.lots.map(l => [l.date, l.name, l.memo || '', l.unitCost, l.initialQty, l.remainQty, (l.unitCost || 0) * (l.remainQty || 0)]);
+ const csv = '\uFEFF' + [head, ...rows].map(r => r.map(escCsv).join(',')).join('\n');
+ triggerDownload(csv, `재고목록_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+ } else {
+ const head = ['판매일', '재고구분', '거래형태', '품목명', '판매처/메모', '수량', '개당원가', '개당판매가', '택배비', '수수료', '총매출액', '실질순이익', '이익률(%)', '구매자(직거래)', '수령인(택배)', '배송지주소', '송장번호'];
+ const rows = state.sales.map(s => {
+ const mObj = calcSaleMetrics(s);
+ const typeName = (s.saleType === 'direct' || !s.lotId) ? '무재고·직발송' : '보유재고 판매';
+ const isParcel = Boolean(s.isShipping || s.shipName || s.shipAddress || s.shipTracking);
+ const tradeMethod = isParcel ? '택배거래' : '직거래';
+ return [
+ s.date, typeName, tradeMethod, s.itemName, [s.itemMemo, s.memo].filter(Boolean).join(' / '),
+ mObj.qty, s.unitCost, s.salePrice, s.shippingFee || 0, s.platformFee || 0,
+ mObj.rev, mObj.profit, mObj.margin.toFixed(1),
+ s.buyerName || '', s.shipName || '', s.shipAddress || '', s.shipTracking || ''
+ ];
+ });
+ const csv = '\uFEFF' + [head, ...rows].map(r => r.map(escCsv).join(',')).join('\n');
+ triggerDownload(csv, `판매내역_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+ }
+ showToast('CSV 파일이 다운로드되었습니다.');
+ }
+
+ function loadSampleData() {
+ const today = getTodayStr();
+ const ym = today.slice(0, 7);
+ const lot1 = 'lot_sample_1';
+ const lot2 = 'lot_sample_2';
+
+ state.lots = [
+ {
+ id: lot1,
+ date: `${ym}-03`,
+ name: '프리미엄 스테인리스 텀블러',
+ memo: '화이트/블랙 혼합 · 1차 사입',
+ unitCost: 8500,
+ initialQty: 20,
+ remainQty: 14
+ },
+ {
+ id: lot2,
+ date: `${ym}-10`,
+ name: '미니 무선 충전 스탠드',
+ memo: '도매A 거래처',
+ unitCost: 12000,
+ initialQty: 10,
+ remainQty: 7
+ }
+ ];
+
+ state.sales = [
+ {
+ id: 'sale_sample_1',
+ saleType: 'direct',
+ lotId: null,
+ date: today,
+ itemName: '겨울 롱패딩 점퍼 (블랙 L)',
+ itemMemo: '거래처 위탁 직발송',
+ unitCost: 34000,
+ salePrice: 59000,
+ qty: 1,
+ shippingFee: 3500,
+ platformFee: 2100,
+ memo: '스마트스토어 주문',
+ isShipping: true,
+ buyerName: '',
+ shipName: '김효진',
+ shipAddress: '경기도 김포시 한강중앙로 123, 102동 504호',
+ shipTracking: ''
+ },
+ {
+ id: 'sale_sample_2',
+ saleType: 'stock',
+ lotId: lot1,
+ date: `${ym}-15`,
+ itemName: '프리미엄 스테인리스 텀블러',
+ itemMemo: '화이트/블랙 혼합 · 1차 사입',
+ unitCost: 8500,
+ salePrice: 16900,
+ qty: 6,
+ shippingFee: 4000,
+ platformFee: 0,
+ memo: '블로그 공구 택배발송',
+ isShipping: true,
+ buyerName: '',
+ shipName: '박지훈',
+ shipAddress: '서울시 마포구 월드컵북로 45, 3층',
+ shipTracking: '우체국택배 60912-3481-0021'
+ },
+ {
+ id: 'sale_sample_3',
+ saleType: 'stock',
+ lotId: lot2,
+ date: `${ym}-18`,
+ itemName: '미니 무선 충전 스탠드',
+ itemMemo: '도매A 거래처',
+ unitCost: 12000,
+ salePrice: 22000,
+ qty: 3,
+ shippingFee: 0,
+ platformFee: 0,
+ memo: '당근 직거래',
+ isShipping: false,
+ buyerName: '당근 김민수',
+ shipName: '',
+ shipAddress: '',
+ shipTracking: ''
+ }
+ ];
+
+ state.selectedMonth = ym;
+ document.getElementById('monthPicker').value = ym;
+ saveData(true);
+ renderAll();
+ closeBackupModal();
+ showToast('샘플 데이터가 적용되었습니다!');
+ }
+
+ function confirmResetAll() {
+ openConfirm('전체 데이터 초기화', '저장된 모든 재고 및 판매·배송 내역이 영구 삭제됩니다. 계속하시겠습니까?', () => {
+ state.lots = [];
+ state.sales = [];
+ saveData(true);
+ renderAll();
+ closeBackupModal();
+ showToast('모든 데이터가 초기화되었습니다.');
+ });
+ }
+
+ function renderAll() {
+ renderDashboard();
+ renderInventoryList();
+ renderSaleLotOptions();
+ renderSettlementTab();
+ }
+
+ function bindIosSafeAction(btnId, handler) {
+ const btn = document.getElementById(btnId);
+ if (!btn) return;
+ btn.addEventListener('click', handler);
+ btn.addEventListener('touchend', function(e) {
+ e.preventDefault();
+ handler(e);
+ }, { passive: false });
+ }
+
+ (function init() {
+ const today = getTodayStr();
+ const purDateEl = document.getElementById('purDate');
+ const saleDateEl = document.getElementById('saleDate');
+ const monthPickerEl = document.getElementById('monthPicker');
+ if (purDateEl) purDateEl.value = today;
+ if (saleDateEl) saleDateEl.value = today;
+ if (monthPickerEl) monthPickerEl.value = state.selectedMonth;
+
+ bindIosSafeAction('btnSubmitPurchase', submitPurchase);
+ bindIosSafeAction('btnSubmitSale', submitSale);
+ bindTabButtons();
+ initSwipeNavigation();
+ loadData();
+ setSaleMode('stock');
+ renderAll();
+
+ if (hasCloudConnection()) {
+ pullFromCloud(false, true);
+ startAutoSyncLoop();
+ }
+ })();
+ </script>
+</body>
+</html>
