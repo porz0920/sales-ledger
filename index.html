@@ -4102,6 +4102,15 @@
  }, { passive: false });
  }
 
+ // 카카오톡 안에서 열리면 사파리(기본 브라우저)로 자동으로 다시 열기
+ // 연결 링크(#connect=...)도 그대로 넘어가서 사파리에서 자동 연결됨
+ (function openOutsideKakao() {
+ if (!/KAKAOTALK/i.test(navigator.userAgent || '')) return;
+ try {
+ location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+ } catch (e) {}
+ })();
+
  (function init() {
  const today = getTodayStr();
  const purDateEl = document.getElementById('purDate');
