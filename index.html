@@ -2392,9 +2392,11 @@
  updateSyncBadge('syncing');
  startAutoSyncLoop();
  pullFromCloud(true, true);
+ prepareHomeScreenLink();
  }
 
  function disconnectSheetUrl() {
+ try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
  state.sheetUrl = '';
  state.apiKey = '';
  safeStorageRemove(SHEET_URL_KEY);
@@ -4111,6 +4113,22 @@
  } catch (e) {}
  })();
 
+ function isStandalone() {
+ return !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+ }
+
+ // 홈 화면 앱은 사파리와 저장공간이 따로라서, 사파리에서 "홈 화면에 추가"할 때
+ // 연결 정보가 담긴 주소가 그대로 저장되도록 주소창에 연결 링크를 넣어 둠
+ // (# 뒤 내용은 서버로 전송되지 않음)
+ function prepareHomeScreenLink() {
+ if (isStandalone() || !state.sheetUrl || !state.apiKey) return;
+ try {
+ const m = document.querySelector('link[rel="manifest"]');
+ if (m) m.parentNode.removeChild(m); // manifest의 start_url 대신 현재 주소를 쓰게 함
+ history.replaceState(null, '', makeConnectLink());
+ } catch (e) {}
+ }
+
  (function init() {
  const today = getTodayStr();
  const purDateEl = document.getElementById('purDate');
@@ -4132,7 +4150,7 @@
  const fromLink = parseConnectLink(location.hash);
  if (fromLink) {
  // 링크로 열었으면 자동 연결하고 주소창에서 비밀번호를 지움
- try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+ if (isStandalone()) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
  document.getElementById('sheetUrlInput').value = fromLink.url;
  document.getElementById('apiKeyInput').value = fromLink.key;
  saveSheetUrl();
@@ -4140,11 +4158,12 @@
  } else if (hasCloudConnection()) {
  pullFromCloud(false, true);
  startAutoSyncLoop();
- } else if (window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+ } else if (isStandalone()) {
  // 홈 화면 앱은 사파리와 저장공간이 따로라 처음 한 번 연결이 필요
  openBackupModal();
  showToast('받은 연결 링크를 주소 칸에 붙여넣고 저장해 주세요.');
  }
+ prepareHomeScreenLink();
  })();
  </script>
 </body>
