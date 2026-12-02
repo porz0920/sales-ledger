@@ -1865,12 +1865,14 @@
  <h4>☁️ 구글 드라이브(구글 시트) 연동 상태</h4>
  <p id="cloudModeDesc">Apps Script 웹 앱 주소(/exec)와 비밀번호를 한 번만 입력하면, 이 기기에서 자동으로 구글 시트와 동기화됩니다.</p>
  <div id="externalUrlWrap" style="display:none; flex-direction:column; gap:8px;">
- <input type="url" id="sheetUrlInput" class="url-input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+ <input type="url" id="sheetUrlInput" class="url-input" placeholder="/exec 주소 또는 받은 연결 링크 붙여넣기" autocomplete="off">
  <input type="password" id="apiKeyInput" class="url-input" placeholder="비밀번호 (Code.gs의 API_KEY)" autocomplete="current-password">
  <div class="btn-row-2">
  <button type="button" class="btn-sec blue" onclick="saveSheetUrl()">💾 저장하고 불러오기</button>
  <button type="button" class="btn-sec danger" onclick="disconnectSheetUrl()">🔌 연동 해제</button>
  </div>
+ <button type="button" class="btn-sec dark" onclick="copyConnectLink()">📲 다른 기기 연결 링크 복사</button>
+ <p style="font-size:11px; color:var(--text-muted);">링크 하나로 주소와 비밀번호가 자동 입력돼요. 비밀번호가 들어 있으니 나에게 보내기로만 쓰세요.</p>
  </div>
  <div class="btn-row-2">
  <button type="button" class="btn-sec green" onclick="pullFromCloud(true)">🔄 지금 동기화</button>
@@ -2288,7 +2290,58 @@
  updateSyncBadge();
  }
 
+ // ===== 연결 링크 (주소+비밀번호를 링크 하나로) =====
+ // 링크의 # 뒤 내용은 서버(GitHub)로 전송되지 않고 이 기기 브라우저에서만 읽힙니다.
+ function makeConnectLink() {
+ const json = JSON.stringify({ u: state.sheetUrl, k: state.apiKey });
+ const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+ return location.origin + location.pathname + '#connect=' + b64;
+ }
+
+ function parseConnectLink(text) {
+ const m = String(text || '').match(/[#&?]connect=([A-Za-z0-9_-]+)/);
+ if (!m) return null;
+ try {
+ let b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+ while (b64.length % 4) b64 += '=';
+ const obj = JSON.parse(decodeURIComponent(escape(atob(b64))));
+ if (obj && obj.u && obj.k) return { url: String(obj.u), key: String(obj.k) };
+ } catch (e) {}
+ return null;
+ }
+
+ function copyConnectLink() {
+ if (!state.sheetUrl || !state.apiKey) {
+ showToast('먼저 주소와 비밀번호를 저장해 주세요.', 'error');
+ return;
+ }
+ const link = makeConnectLink();
+ const done = () => showToast('연결 링크를 복사했어요. 카톡 "나와의 채팅"에 붙여넣어 아이폰에서 열어보세요.');
+ if (navigator.clipboard && navigator.clipboard.writeText) {
+ navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopy(link, done));
+ } else {
+ fallbackCopy(link, done);
+ }
+ }
+
+ function fallbackCopy(text, done) {
+ const ta = document.createElement('textarea');
+ ta.value = text;
+ ta.setAttribute('readonly', '');
+ ta.style.position = 'fixed';
+ ta.style.opacity = '0';
+ document.body.appendChild(ta);
+ ta.select();
+ try { document.execCommand('copy'); done(); } catch (e) { showToast('복사에 실패했어요.', 'error'); }
+ document.body.removeChild(ta);
+ }
+
  function saveSheetUrl() {
+ const pasted = parseConnectLink(document.getElementById('sheetUrlInput').value);
+ if (pasted) {
+ document.getElementById('sheetUrlInput').value = pasted.url;
+ document.getElementById('apiKeyInput').value = pasted.key;
+ }
  const inputVal = document.getElementById('sheetUrlInput').value.trim();
  const keyVal = (document.getElementById('apiKeyInput').value || '').trim();
  if (!inputVal || !inputVal.startsWith('https://script.google.com/')) {
@@ -3918,9 +3971,21 @@
  setSaleMode('stock');
  renderAll();
 
- if (hasCloudConnection()) {
+ const fromLink = parseConnectLink(location.hash);
+ if (fromLink) {
+ // 링크로 열었으면 자동 연결하고 주소창에서 비밀번호를 지움
+ try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+ document.getElementById('sheetUrlInput').value = fromLink.url;
+ document.getElementById('apiKeyInput').value = fromLink.key;
+ saveSheetUrl();
+ showToast('연결 링크로 구글 시트에 연결했어요!');
+ } else if (hasCloudConnection()) {
  pullFromCloud(false, true);
  startAutoSyncLoop();
+ } else if (window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+ // 홈 화면 앱은 사파리와 저장공간이 따로라 처음 한 번 연결이 필요
+ openBackupModal();
+ showToast('받은 연결 링크를 주소 칸에 붙여넣고 저장해 주세요.');
  }
  })();
  </script>
